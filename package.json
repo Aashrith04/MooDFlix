@@ -1,0 +1,11 @@
+{
+  "name": "moodflix-ai-root",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MoodFlix AI - Emotion Powered Movie Recommendation System",
+  "scripts": {
+    "install:frontend": "cd frontend && npm install",
+    "dev:frontend": "cd frontend && npm run dev",
+    "build:frontend": "cd frontend && npm run build"
+  }
+}
