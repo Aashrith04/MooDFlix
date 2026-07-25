@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "description": "MoodFlix curated OTT knowledge base — primary recommendation source. TMDB enriches metadata.",
+  "collections": {
+    "Telugu": {
+      "Comedy": [
+        {"title": "Nuvvu Naaku Nachav", "year": 2001, "score": 0.99, "subgenres": ["romantic comedy", "classic"]},
+        {"title": "Manmadhudu", "year": 2002, "score": 0.97, "subgenres": ["romantic comedy"]},
+        {"title": "Venky", "year": 2004, "score": 0.96, "subgenres": ["comedy thriller"]},
+        {"title": "Ready", "year": 2008, "score": 0.95, "subgenres": ["family comedy"]},
+        {"title": "Dhee", "year": 2007, "score": 0.94, "subgenres": ["action comedy"]},
+        {"title": "King", "year": 2008, "score": 0.93, "subgenres": ["action comedy"]},
+        {"title": "Adhurs", "year": 2010, "score": 0.94, "subgenres": ["action comedy"]},
+        {"title": "Race Gurram", "year": 2014, "score": 0.92, "subgenres": ["mass comedy"]},
+        {"title": "DJ Tillu", "year": 2022, "score": 0.95, "subgenres": ["crime comedy"]},
+        {"title": "Jathi Ratnalu", "year": 2021, "score": 0.96, "subgenres": ["buddy comedy"]},
+        {"title": "F2: Fun and Frustration", "year": 2019, "score": 0.91, "subgenres": ["family comedy"]},
+        {"title": "Ala Vaikunthapurramuloo", "year": 2020, "score": 0.93, "subgenres": ["family entertainer"]},
+        {"title": "Ee Nagaraniki Emaindi", "year": 2018, "score": 0.94, "subgenres": ["coming of age comedy"]},
+        {"title": "Brochevarevarura", "year": 2019, "score": 0.93, "subgenres": ["heist comedy"]},
+        {"title": "Bhale Bhale Magadivoy", "year": 2015, "score": 0.92, "subgenres": ["romantic comedy"]}
+      ],
+      "Action": [
+        {"title": "Baahubali: The Beginning", "year": 2015, "score": 0.99, "subgenres": ["epic action"]},
+        {"title": "Baahubali 2: The Conclusion", "year": 2017, "score": 0.99, "subgenres": ["epic action"]},
+        {"title": "RRR", "year": 2022, "score": 0.98, "subgenres": ["period action"]},
+        {"title": "Pushpa: The Rise", "year": 2021, "score": 0.95, "subgenres": ["mass action"]},
+        {"title": "Salaar: Part 1 – Ceasefire", "year": 2023, "score": 0.94, "subgenres": ["action thriller"]},
+        {"title": "Pokiri", "year": 2006, "score": 0.97, "subgenres": ["mass action"]},
+        {"title": "Magadheera", "year": 2009, "score": 0.96, "subgenres": ["fantasy action"]},
+        {"title": "Temper", "year": 2015, "score": 0.92, "subgenres": ["action drama"]},
+        {"title": "Athadu", "year": 2005, "score": 0.95, "subgenres": ["action thriller"]},
+        {"title": "Khaleja", "year": 2010, "score": 0.91, "subgenres": ["action comedy"]}
+      ],
+      "Thriller": [
+        {"title": "Eega", "year": 2012, "score": 0.96, "subgenres": ["fantasy thriller"]},
+        {"title": "Kshanam", "year": 2016, "score": 0.95, "subgenres": ["crime thriller"]},
+        {"title": "Goodachari", "year": 2018, "score": 0.94, "subgenres": ["spy thriller"]},
+        {"title": "Agent Sai Srinivasa Athreya", "year": 2019, "score": 0.95, "subgenres": ["detective comedy"]},
+        {"title": "Hit: The First Case", "year": 2020, "score": 0.92, "subgenres": ["crime thriller"]},
+        {"title": "Karthikeya 2", "year": 2022, "score": 0.91, "subgenres": ["mystery thriller"]}
+      ],
+      "Romance": [
+        {"title": "Ye Maaya Chesave", "year": 2010, "score": 0.97, "subgenres": ["romantic drama"]},
+        {"title": "Tholi Prema", "year": 2018, "score": 0.93, "subgenres": ["romantic drama"]},
+        {"title": "Pelli Choopulu", "year": 2016, "score": 0.95, "subgenres": ["romantic comedy"]},
+        {"title": "Arya", "year": 2004, "score": 0.94, "subgenres": ["romantic comedy"]},
+        {"title": "Geetha Govindam", "year": 2018, "score": 0.91, "subgenres": ["romantic comedy"]}
+      ],
+      "Family": [
+        {"title": "Sita Ramam", "year": 2022, "score": 0.96, "subgenres": ["period romance"]},
+        {"title": "Jersey", "year": 2019, "score": 0.97, "subgenres": ["sports drama"]},
+        {"title": "Maharshi", "year": 2019, "score": 0.90, "subgenres": ["inspirational"]},
+        {"title": "Fidaa", "year": 2017, "score": 0.92, "subgenres": ["romantic family"]}
+      ],
+      "Drama": [
+        {"title": "C/o Kancharapalem", "year": 2018, "score": 0.97, "subgenres": ["anthology drama"]},
+        {"title": "Mahanati", "year": 2018, "score": 0.98, "subgenres": ["biography"]},
+        {"title": "Rangasthalam", "year": 2018, "score": 0.96, "subgenres": ["period drama"]},
+        {"title": "Major", "year": 2022, "score": 0.93, "subgenres": ["biographical drama"]}
+      ],
+      "Feel Good": [
+        {"title": "Oh My Friend", "year": 2011, "score": 0.88, "subgenres": ["friendship"]},
+        {"title": "Middle Class Melodies", "year": 2020, "score": 0.92, "subgenres": ["slice of life"]},
+        {"title": "Colour Photo", "year": 2020, "score": 0.94, "subgenres": ["period drama"]},
+        {"title": "Ante Sundaraniki", "year": 2022, "score": 0.90, "subgenres": ["romantic comedy"]}
+      ],
+      "Crime": [
+        {"title": "Khaidi No. 150", "year": 2017, "score": 0.88, "subgenres": ["action crime"]},
+        {"title": "V", "year": 2020, "score": 0.89, "subgenres": ["crime thriller"]},
+        {"title": "Krack", "year": 2021, "score": 0.88, "subgenres": ["cop action"]}
+      ]
+    },
+    "Hindi": {
+      "Comedy": [
+        {"title": "3 Idiots", "year": 2009, "score": 0.99, "subgenres": ["satire comedy"]},
+        {"title": "Hera Pheri", "year": 2000, "score": 0.98, "subgenres": ["classic comedy"]},
+        {"title": "Andaz Apna Apna", "year": 1994, "score": 0.99, "subgenres": ["cult comedy"]},
+        {"title": "Munna Bhai M.B.B.S.", "year": 2003, "score": 0.97, "subgenres": ["feel good comedy"]},
+        {"title": "Lage Raho Munna Bhai", "year": 2006, "score": 0.96, "subgenres": ["feel good comedy"]},
+        {"title": "Chupke Chupke", "year": 1975, "score": 0.97, "subgenres": ["classic comedy"]},
+        {"title": "Golmaal: Fun Unlimited", "year": 2006, "score": 0.93, "subgenres": ["ensemble comedy"]},
+        {"title": "Dhamaal", "year": 2007, "score": 0.91, "subgenres": ["road comedy"]},
+        {"title": "PK", "year": 2014, "score": 0.95, "subgenres": ["satire"]},
+        {"title": "Stree", "year": 2018, "score": 0.94, "subgenres": ["horror comedy"]},
+        {"title": "Hungama", "year": 2003, "score": 0.92, "subgenres": ["screwball comedy"]},
+        {"title": "Welcome", "year": 2007, "score": 0.90, "subgenres": ["family comedy"]}
+      ],
+      "Action": [
+        {"title": "Sholay", "year": 1975, "score": 0.99, "subgenres": ["classic action"]},
+        {"title": "Dangal", "year": 2016, "score": 0.98, "subgenres": ["sports drama"]},
+        {"title": "War", "year": 2019, "score": 0.90, "subgenres": ["spy action"]},
+        {"title": "Pathaan", "year": 2023, "score": 0.89, "subgenres": ["spy action"]},
+        {"title": "Singham", "year": 2011, "score": 0.88, "subgenres": ["cop action"]},
+        {"title": "Don", "year": 2006, "score": 0.91, "subgenres": ["crime action"]},
+        {"title": "Ghajini", "year": 2008, "score": 0.90, "subgenres": ["action thriller"]}
+      ],
+      "Thriller": [
+        {"title": "Kahaani", "year": 2012, "score": 0.97, "subgenres": ["mystery thriller"]},
+        {"title": "Andhadhun", "year": 2018, "score": 0.98, "subgenres": ["dark comedy thriller"]},
+        {"title": "Drishyam", "year": 2015, "score": 0.96, "subgenres": ["crime thriller"]},
+        {"title": "Talaash: The Answer Lies Within", "year": 2012, "score": 0.93, "subgenres": ["mystery"]},
+        {"title": "Special 26", "year": 2013, "score": 0.94, "subgenres": ["heist"]},
+        {"title": "Badla", "year": 2019, "score": 0.91, "subgenres": ["courtroom thriller"]}
+      ],
+      "Romance": [
+        {"title": "Dilwale Dulhania Le Jayenge", "year": 1995, "score": 0.99, "subgenres": ["classic romance"]},
+        {"title": "Jab We Met", "year": 2007, "score": 0.96, "subgenres": ["romantic comedy"]},
+        {"title": "Yeh Jawaani Hai Deewani", "year": 2013, "score": 0.93, "subgenres": ["romantic drama"]},
+        {"title": "Tamasha", "year": 2015, "score": 0.94, "subgenres": ["romantic drama"]},
+        {"title": "Ae Dil Hai Mushkil", "year": 2016, "score": 0.88, "subgenres": ["romantic drama"]}
+      ],
+      "Family": [
+        {"title": "Taare Zameen Par", "year": 2007, "score": 0.98, "subgenres": ["inspirational"]},
+        {"title": "Chak De! India", "year": 2007, "score": 0.97, "subgenres": ["sports"]},
+        {"title": "Zindagi Na Milegi Dobara", "year": 2011, "score": 0.96, "subgenres": ["friendship"]},
+        {"title": "Bajrangi Bhaijaan", "year": 2015, "score": 0.95, "subgenres": ["feel good"]}
+      ],
+      "Drama": [
+        {"title": "Pink", "year": 2016, "score": 0.97, "subgenres": ["courtroom drama"]},
+        {"title": "Article 15", "year": 2019, "score": 0.94, "subgenres": ["social drama"]},
+        {"title": "Swades", "year": 2004, "score": 0.96, "subgenres": ["inspirational"]},
+        {"title": "Black", "year": 2005, "score": 0.95, "subgenres": ["drama"]}
+      ],
+      "Feel Good": [
+        {"title": "Barfi!", "year": 2012, "score": 0.95, "subgenres": ["romantic comedy"]},
+        {"title": "The Lunchbox", "year": 2013, "score": 0.96, "subgenres": ["slice of life"]},
+        {"title": "Secret Superstar", "year": 2017, "score": 0.93, "subgenres": ["inspirational"]}
+      ],
+      "Crime": [
+        {"title": "Gangs of Wasseypur", "year": 2012, "score": 0.98, "subgenres": ["crime saga"]},
+        {"title": "Sacred Games", "year": 2018, "score": 0.90, "subgenres": ["crime"]},
+        {"title": "Company", "year": 2002, "score": 0.94, "subgenres": ["gangster"]}
+      ]
+    },
+    "Tamil": {
+      "Comedy": [
+        {"title": "Naduvula Konjam Pakkatha Kaanom", "year": 2012, "score": 0.96, "subgenres": ["memory loss comedy"]},
+        {"title": "Soodhu Kavvum", "year": 2013, "score": 0.97, "subgenres": ["dark comedy"]},
+        {"title": "Kadhalum Kadandhu Pogum", "year": 2016, "score": 0.93, "subgenres": ["romantic comedy"]},
+        {"title": "Oh My Kadavule", "year": 2020, "score": 0.92, "subgenres": ["romantic comedy"]},
+        {"title": "Doctor", "year": 2021, "score": 0.91, "subgenres": ["action comedy"]},
+        {"title": "Love Today", "year": 2022, "score": 0.90, "subgenres": ["romantic comedy"]}
+      ],
+      "Action": [
+        {"title": "Vikram", "year": 2022, "score": 0.97, "subgenres": ["action thriller"]},
+        {"title": "Kaithi", "year": 2019, "score": 0.96, "subgenres": ["action thriller"]},
+        {"title": "Master", "year": 2021, "score": 0.92, "subgenres": ["action drama"]},
+        {"title": "Leo", "year": 2023, "score": 0.91, "subgenres": ["action thriller"]},
+        {"title": "Theri", "year": 2016, "score": 0.90, "subgenres": ["mass action"]}
+      ],
+      "Thriller": [
+        {"title": "Ratsasan", "year": 2018, "score": 0.97, "subgenres": ["crime thriller"]},
+        {"title": "Joker", "year": 2016, "score": 0.90, "subgenres": ["dark satire"]},
+        {"title": "Thani Oruvan", "year": 2015, "score": 0.95, "subgenres": ["crime thriller"]},
+        {"title": "Pizza", "year": 2012, "score": 0.93, "subgenres": ["horror thriller"]}
+      ],
+      "Romance": [
+        {"title": "Vinnaithaandi Varuvaayaa", "year": 2010, "score": 0.97, "subgenres": ["romantic drama"]},
+        {"title": "96", "year": 2018, "score": 0.98, "subgenres": ["romantic drama"]},
+        {"title": "OK Kanmani", "year": 2015, "score": 0.94, "subgenres": ["romantic drama"]}
+      ],
+      "Family": [
+        {"title": "Super Deluxe", "year": 2019, "score": 0.95, "subgenres": ["anthology"]},
+        {"title": "Pariyerum Perumal", "year": 2018, "score": 0.96, "subgenres": ["social drama"]}
+      ],
+      "Drama": [
+        {"title": "Asuran", "year": 2019, "score": 0.96, "subgenres": ["revenge drama"]},
+        {"title": "Jai Bhim", "year": 2021, "score": 0.97, "subgenres": ["courtroom drama"]},
+        {"title": "Soorarai Pottru", "year": 2020, "score": 0.95, "subgenres": ["biography"]}
+      ]
+    },
+    "Malayalam": {
+      "Comedy": [
+        {"title": "Premam", "year": 2015, "score": 0.97, "subgenres": ["romantic comedy"]},
+        {"title": "Bangalore Days", "year": 2014, "score": 0.96, "subgenres": ["friendship comedy"]},
+        {"title": "Maheshinte Prathikaaram", "year": 2016, "score": 0.95, "subgenres": ["slice of life comedy"]},
+        {"title": "In Harihar Nagar", "year": 1990, "score": 0.94, "subgenres": ["classic comedy"]},
+        {"title": "Romancham", "year": 2023, "score": 0.92, "subgenres": ["horror comedy"]}
+      ],
+      "Action": [
+        {"title": "Lucifer", "year": 2019, "score": 0.94, "subgenres": ["political action"]},
+        {"title": "Bheeshma Parvam", "year": 2022, "score": 0.93, "subgenres": ["family crime"]},
+        {"title": "Ayyappanum Koshiyum", "year": 2020, "score": 0.95, "subgenres": ["action drama"]}
+      ],
+      "Thriller": [
+        {"title": "Drishyam", "year": 2013, "score": 0.99, "subgenres": ["crime thriller"]},
+        {"title": "Drishyam 2", "year": 2021, "score": 0.97, "subgenres": ["crime thriller"]},
+        {"title": "Joji", "year": 2021, "score": 0.94, "subgenres": ["crime drama"]},
+        {"title": "Anjaam Pathiraa", "year": 2020, "score": 0.93, "subgenres": ["serial killer"]}
+      ],
+      "Drama": [
+        {"title": "Kumbalangi Nights", "year": 2019, "score": 0.98, "subgenres": ["family drama"]},
+        {"title": "Sudani from Nigeria", "year": 2018, "score": 0.96, "subgenres": ["feel good"]},
+        {"title": "The Great Indian Kitchen", "year": 2021, "score": 0.95, "subgenres": ["social drama"]}
+      ],
+      "Romance": [
+        {"title": "Ustad Hotel", "year": 2012, "score": 0.95, "subgenres": ["feel good romance"]},
+        {"title": "Charlie", "year": 2015, "score": 0.94, "subgenres": ["romantic adventure"]}
+      ],
+      "Feel Good": [
+        {"title": "Virus", "year": 2019, "score": 0.94, "subgenres": ["medical drama"]},
+        {"title": "Nna Thaan Case Kodu", "year": 2022, "score": 0.92, "subgenres": ["courtroom comedy"]}
+      ]
+    },
+    "Kannada": {
+      "Comedy": [
+        {"title": "Kirik Party", "year": 2016, "score": 0.96, "subgenres": ["college comedy"]},
+        {"title": "Lucia", "year": 2013, "score": 0.95, "subgenres": ["psychological comedy"]},
+        {"title": "Ulidavaru Kandanthe", "year": 2014, "score": 0.94, "subgenres": ["crime anthology"]},
+        {"title": "Operation Alamelamma", "year": 2017, "score": 0.91, "subgenres": ["comedy thriller"]}
+      ],
+      "Action": [
+        {"title": "KGF: Chapter 1", "year": 2018, "score": 0.97, "subgenres": ["period action"]},
+        {"title": "KGF: Chapter 2", "year": 2022, "score": 0.96, "subgenres": ["period action"]},
+        {"title": "Kantara", "year": 2022, "score": 0.98, "subgenres": ["action folklore"]},
+        {"title": "Vikrant Rona", "year": 2022, "score": 0.88, "subgenres": ["action thriller"]}
+      ],
+      "Thriller": [
+        {"title": "U Turn", "year": 2016, "score": 0.93, "subgenres": ["mystery thriller"]},
+        {"title": "Kavaludaari", "year": 2019, "score": 0.94, "subgenres": ["crime thriller"]}
+      ],
+      "Drama": [
+        {"title": "Thithi", "year": 2015, "score": 0.96, "subgenres": ["black comedy drama"]},
+        {"title": "Garuda Gamana Vrishabha Vahana", "year": 2021, "score": 0.95, "subgenres": ["crime drama"]}
+      ],
+      "Romance": [
+        {"title": "Mungaru Male", "year": 2006, "score": 0.95, "subgenres": ["romantic drama"]},
+        {"title": "Simple Agi Ondh Love Story", "year": 2013, "score": 0.90, "subgenres": ["romantic comedy"]}
+      ]
+    },
+    "English": {
+      "Comedy": [
+        {"title": "The Grand Budapest Hotel", "year": 2014, "score": 0.97, "subgenres": ["whimsical comedy"]},
+        {"title": "Superbad", "year": 2007, "score": 0.94, "subgenres": ["teen comedy"]},
+        {"title": "The Hangover", "year": 2009, "score": 0.93, "subgenres": ["buddy comedy"]},
+        {"title": "Groundhog Day", "year": 1993, "score": 0.98, "subgenres": ["classic comedy"]},
+        {"title": "Dumb and Dumber", "year": 1994, "score": 0.92, "subgenres": ["slapstick"]},
+        {"title": "Knives Out", "year": 2019, "score": 0.96, "subgenres": ["mystery comedy"]},
+        {"title": "Barbie", "year": 2023, "score": 0.91, "subgenres": ["satire comedy"]},
+        {"title": "Everything Everywhere All at Once", "year": 2022, "score": 0.98, "subgenres": ["absurdist comedy"]}
+      ],
+      "Action": [
+        {"title": "The Dark Knight", "year": 2008, "score": 0.99, "subgenres": ["superhero"]},
+        {"title": "Mad Max: Fury Road", "year": 2015, "score": 0.98, "subgenres": ["post-apocalyptic"]},
+        {"title": "John Wick", "year": 2014, "score": 0.95, "subgenres": ["action thriller"]},
+        {"title": "Mission: Impossible - Fallout", "year": 2018, "score": 0.94, "subgenres": ["spy action"]},
+        {"title": "Gladiator", "year": 2000, "score": 0.97, "subgenres": ["historical action"]}
+      ],
+      "Thriller": [
+        {"title": "Se7en", "year": 1995, "score": 0.98, "subgenres": ["crime thriller"]},
+        {"title": "Gone Girl", "year": 2014, "score": 0.96, "subgenres": ["psychological"]},
+        {"title": "Prisoners", "year": 2013, "score": 0.95, "subgenres": ["crime thriller"]},
+        {"title": "The Silence of the Lambs", "year": 1991, "score": 0.99, "subgenres": ["psychological"]}
+      ],
+      "Romance": [
+        {"title": "La La Land", "year": 2016, "score": 0.96, "subgenres": ["musical romance"]},
+        {"title": "Pride & Prejudice", "year": 2005, "score": 0.95, "subgenres": ["period romance"]},
+        {"title": "The Notebook", "year": 2004, "score": 0.92, "subgenres": ["romantic drama"]},
+        {"title": "Before Sunrise", "year": 1995, "score": 0.97, "subgenres": ["romantic drama"]}
+      ],
+      "Family": [
+        {"title": "The Lion King", "year": 1994, "score": 0.98, "subgenres": ["animation"]},
+        {"title": "Finding Nemo", "year": 2003, "score": 0.97, "subgenres": ["animation"]},
+        {"title": "Paddington 2", "year": 2017, "score": 0.96, "subgenres": ["family comedy"]},
+        {"title": "Coco", "year": 2017, "score": 0.98, "subgenres": ["animation"]}
+      ],
+      "Drama": [
+        {"title": "The Shawshank Redemption", "year": 1994, "score": 0.99, "subgenres": ["prison drama"]},
+        {"title": "Forrest Gump", "year": 1994, "score": 0.98, "subgenres": ["life drama"]},
+        {"title": "The Pursuit of Happyness", "year": 2006, "score": 0.95, "subgenres": ["inspirational"]}
+      ],
+      "Sci-Fi": [
+        {"title": "Interstellar", "year": 2014, "score": 0.99, "subgenres": ["space opera"]},
+        {"title": "Inception", "year": 2010, "score": 0.99, "subgenres": ["mind-bending"]},
+        {"title": "The Matrix", "year": 1999, "score": 0.99, "subgenres": ["cyberpunk"]},
+        {"title": "Arrival", "year": 2016, "score": 0.97, "subgenres": ["first contact"]},
+        {"title": "Blade Runner 2049", "year": 2017, "score": 0.96, "subgenres": ["neo-noir"]}
+      ],
+      "Mystery": [
+        {"title": "The Prestige", "year": 2006, "score": 0.98, "subgenres": ["twist mystery"]},
+        {"title": "Shutter Island", "year": 2010, "score": 0.96, "subgenres": ["psychological"]},
+        {"title": "Gone Girl", "year": 2014, "score": 0.95, "subgenres": ["thriller mystery"]},
+        {"title": "Zodiac", "year": 2007, "score": 0.95, "subgenres": ["crime mystery"]}
+      ],
+      "Feel Good": [
+        {"title": "The Intouchables", "year": 2011, "score": 0.98, "subgenres": ["buddy drama"]},
+        {"title": "Amélie", "year": 2001, "score": 0.97, "subgenres": ["whimsical"]},
+        {"title": "Little Miss Sunshine", "year": 2006, "score": 0.95, "subgenres": ["indie comedy"]},
+        {"title": "About Time", "year": 2013, "score": 0.94, "subgenres": ["romantic fantasy"]}
+      ],
+      "Horror": [
+        {"title": "The Conjuring", "year": 2013, "score": 0.94, "subgenres": ["supernatural"]},
+        {"title": "Get Out", "year": 2017, "score": 0.97, "subgenres": ["social horror"]},
+        {"title": "A Quiet Place", "year": 2018, "score": 0.95, "subgenres": ["creature"]}
+      ],
+      "Adventure": [
+        {"title": "The Lord of the Rings: The Fellowship of the Ring", "year": 2001, "score": 0.99, "subgenres": ["epic fantasy"]},
+        {"title": "Indiana Jones and the Raiders of the Lost Ark", "year": 1981, "score": 0.98, "subgenres": ["adventure"]},
+        {"title": "Pirates of the Caribbean: The Curse of the Black Pearl", "year": 2003, "score": 0.94, "subgenres": ["swashbuckler"]}
+      ],
+      "Fantasy": [
+        {"title": "Harry Potter and the Prisoner of Azkaban", "year": 2004, "score": 0.97, "subgenres": ["magic"]},
+        {"title": "Pan's Labyrinth", "year": 2006, "score": 0.98, "subgenres": ["dark fantasy"]},
+        {"title": "The Shape of Water", "year": 2017, "score": 0.94, "subgenres": ["romantic fantasy"]}
+      ],
+      "Biography": [
+        {"title": "The Social Network", "year": 2010, "score": 0.96, "subgenres": ["biographical drama"]},
+        {"title": "Schindler's List", "year": 1993, "score": 0.99, "subgenres": ["historical"]},
+        {"title": "A Beautiful Mind", "year": 2001, "score": 0.95, "subgenres": ["biography"]}
+      ],
+      "Sports": [
+        {"title": "Rocky", "year": 1976, "score": 0.97, "subgenres": ["boxing"]},
+        {"title": "Moneyball", "year": 2011, "score": 0.95, "subgenres": ["baseball"]},
+        {"title": "Coach Carter", "year": 2005, "score": 0.90, "subgenres": ["basketball"]}
+      ],
+      "War": [
+        {"title": "Saving Private Ryan", "year": 1998, "score": 0.98, "subgenres": ["WWII"]},
+        {"title": "1917", "year": 2019, "score": 0.96, "subgenres": ["WWI"]},
+        {"title": "Dunkirk", "year": 2017, "score": 0.95, "subgenres": ["WWII"]}
+      ],
+      "Animation": [
+        {"title": "Spider-Man: Into the Spider-Verse", "year": 2018, "score": 0.98, "subgenres": ["superhero animation"]},
+        {"title": "Toy Story", "year": 1995, "score": 0.99, "subgenres": ["family animation"]},
+        {"title": "Spirited Away", "year": 2001, "score": 0.99, "subgenres": ["anime fantasy"]}
+      ]
+    }
+  },
+  "cross_cutting": {
+    "Award Winners": [
+      {"title": "Parasite", "year": 2019, "language": "Korean", "score": 0.99},
+      {"title": "Everything Everywhere All at Once", "year": 2022, "language": "English", "score": 0.98},
+      {"title": "The Shape of Water", "year": 2017, "language": "English", "score": 0.95},
+      {"title": "Nomadland", "year": 2020, "language": "English", "score": 0.94},
+      {"title": "CODA", "year": 2021, "language": "English", "score": 0.93},
+      {"title": "Oppenheimer", "year": 2023, "language": "English", "score": 0.97},
+      {"title": "RRR", "year": 2022, "language": "Telugu", "score": 0.96}
+    ],
+    "Cult Classics": [
+      {"title": "Fight Club", "year": 1999, "language": "English", "score": 0.98},
+      {"title": "The Big Lebowski", "year": 1998, "language": "English", "score": 0.96},
+      {"title": "Pulp Fiction", "year": 1994, "language": "English", "score": 0.99},
+      {"title": "Donnie Darko", "year": 2001, "language": "English", "score": 0.94},
+      {"title": "Andaz Apna Apna", "year": 1994, "language": "Hindi", "score": 0.98},
+      {"title": "Sholay", "year": 1975, "language": "Hindi", "score": 0.99}
+    ],
+    "Hidden Gems": [
+      {"title": "C/o Kancharapalem", "year": 2018, "language": "Telugu", "score": 0.97},
+      {"title": "The Lunchbox", "year": 2013, "language": "Hindi", "score": 0.96},
+      {"title": "Kumbalangi Nights", "year": 2019, "language": "Malayalam", "score": 0.98},
+      {"title": "96", "year": 2018, "language": "Tamil", "score": 0.98},
+      {"title": "Thithi", "year": 2015, "language": "Kannada", "score": 0.96},
+      {"title": "Moon", "year": 2009, "language": "English", "score": 0.95},
+      {"title": "Coherence", "year": 2013, "language": "English", "score": 0.94}
+    ],
+    "Feel Good": [
+      {"title": "The Intouchables", "year": 2011, "language": "French", "score": 0.98},
+      {"title": "Paddington 2", "year": 2017, "language": "English", "score": 0.96},
+      {"title": "3 Idiots", "year": 2009, "language": "Hindi", "score": 0.99},
+      {"title": "Ustad Hotel", "year": 2012, "language": "Malayalam", "score": 0.95}
+    ]
+  }
+}

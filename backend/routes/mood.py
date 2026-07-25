@@ -46,7 +46,8 @@ def recommend_movies(payload: RecommendRequest, db: Session = Depends(get_db)):
         streaming_platform=payload.streaming_platform or "Any Platform",
         media_type=payload.media_type or "All Types",
         min_year=payload.min_year,
-        max_year=payload.max_year
+        max_year=payload.max_year,
+        session_id=payload.session_id or "default",
     )
 
     # Persist in MoodHistory

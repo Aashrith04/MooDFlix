@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Dict
 from datetime import datetime
 
 class MovieSchema(BaseModel):
@@ -14,6 +14,7 @@ class MovieSchema(BaseModel):
     backdrop_url: Optional[str] = None
     trailer_url: str
     imdb_rating: float
+    vote_count: Optional[int] = 0
     release_year: int
     runtime: int
     original_language: Optional[str] = "en"
@@ -25,6 +26,8 @@ class MovieSchema(BaseModel):
     director: Optional[str] = ""
     recommendation_reason: Optional[str] = None
     similarity_score: Optional[float] = None
+    section: Optional[str] = None
+    recommendation_source: Optional[str] = None
 
     class Config:
         from_attributes = True
@@ -52,6 +55,7 @@ class RecommendRequest(BaseModel):
     media_type: Optional[str] = "All Types"
     min_year: Optional[int] = None
     max_year: Optional[int] = None
+    session_id: Optional[str] = "default"
 
 class RecommendResponse(BaseModel):
     input_text: str
@@ -60,7 +64,15 @@ class RecommendResponse(BaseModel):
     recommendation_mode: str
     language_filter: Optional[str] = "Any Language"
     platform_filter: Optional[str] = "Any Platform"
+    detected_intent: Optional[str] = None
+    detected_genres: Optional[List[str]] = None
+    detected_subgenre: Optional[str] = None
+    detected_context: Optional[str] = None
+    detected_entity: Optional[str] = None
     recommendations: List[MovieSchema]
+    sections: Optional[Dict[str, List[MovieSchema]]] = None
+    ranking_method: Optional[str] = None
+    primary_source: Optional[str] = None
 
 class FavoriteCreate(BaseModel):
     movie_id: int

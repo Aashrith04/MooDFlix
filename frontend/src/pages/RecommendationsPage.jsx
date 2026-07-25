@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, RefreshCw, SlidersHorizontal, AlertCircle, ArrowLeft, Globe, Tv } from 'lucide-react';
+import { Sparkles, RefreshCw, SlidersHorizontal, AlertCircle, ArrowLeft, Globe, Film, Search } from 'lucide-react';
 import {
   getRecommendations, getFavorites, addFavorite, removeFavorite,
   getWatched, addWatched, removeWatched, addHidden
 } from '../services/api';
-import MovieCard from '../components/MovieCard';
-import SkeletonCard from '../components/SkeletonCard';
+import OttSectionRow from '../components/OttSectionRow';
+import SkeletonSectionRow from '../components/SkeletonSectionRow';
 import FilterBar from '../components/FilterBar';
 import ExplainableAI from '../components/ExplainableAI';
+import MovieDetailsModal from '../components/MovieDetailsModal';
+import TrailerModal from '../components/TrailerModal';
 import { useToast } from '../context/ToastContext';
 
 const MODES = [
@@ -36,6 +38,9 @@ const RecommendationsPage = () => {
   const [selectedLanguage, setSelectedLanguage] = useState(initialLang);
   const [selectedPlatform, setSelectedPlatform] = useState(initialPlatform);
   const [selectedType, setSelectedType] = useState(initialType);
+  const [selectedGenre, setSelectedGenre] = useState('All Genres');
+  const [selectedEra, setSelectedEra] = useState('All Eras');
+  const [minRating, setMinRating] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -43,6 +48,10 @@ const RecommendationsPage = () => {
 
   const [favoriteIds, setFavoriteIds] = useState(new Set());
   const [watchedIds, setWatchedIds] = useState(new Set());
+
+  // Modal states
+  const [selectedMovieForDetails, setSelectedMovieForDetails] = useState(null);
+  const [selectedMovieForTrailer, setSelectedMovieForTrailer] = useState(null);
 
   const fetchUserData = async () => {
     try {
@@ -114,14 +123,23 @@ const RecommendationsPage = () => {
       } else {
         await addWatched(movieId);
         setWatchedIds((prev) => new Set(prev).add(movieId));
-        // Remove movie from view automatically
-        if (data?.recommendations) {
-          setData((prev) => ({
-            ...prev,
-            recommendations: prev.recommendations.filter((m) => m.id !== movieId)
-          }));
-        }
         addToast("Marked watched! Excluded from future recommendations.", "success");
+        if (data) {
+          const filterId = (list) => (list || []).filter((m) => m.id !== movieId);
+          setData((prev) => {
+            if (!prev) return prev;
+            const nextSections = prev.sections
+              ? Object.fromEntries(
+                  Object.entries(prev.sections).map(([k, v]) => [k, filterId(v)])
+                )
+              : prev.sections;
+            return {
+              ...prev,
+              recommendations: filterId(prev.recommendations),
+              sections: nextSections,
+            };
+          });
+        }
       }
     } catch (err) {
       addToast("Failed to update watched status.", "error");
@@ -131,16 +149,47 @@ const RecommendationsPage = () => {
   const handleHideMovie = async (movieId) => {
     try {
       await addHidden(movieId);
-      if (data?.recommendations) {
-        setData((prev) => ({
-          ...prev,
-          recommendations: prev.recommendations.filter((m) => m.id !== movieId)
-        }));
+      if (data) {
+        const filterId = (list) => (list || []).filter((m) => m.id !== movieId);
+        setData((prev) => {
+          if (!prev) return prev;
+          const nextSections = prev.sections
+            ? Object.fromEntries(
+                Object.entries(prev.sections).map(([k, v]) => [k, filterId(v)])
+              )
+            : prev.sections;
+          return {
+            ...prev,
+            recommendations: filterId(prev.recommendations),
+            sections: nextSections,
+          };
+        });
       }
       addToast("Movie hidden and excluded from future recommendations.", "info");
     } catch (err) {
       addToast("Failed to hide movie.", "error");
     }
+  };
+
+  // Client-side movie filtering for Genre, Era, Min Rating
+  const filterMovieList = (movies = []) => {
+    return movies.filter((m) => {
+      if (minRating > 0 && (m.imdb_rating || 0) < minRating) return false;
+      if (selectedGenre !== 'All Genres') {
+        const movieGenres = Array.isArray(m.genres) ? m.genres : [];
+        if (!movieGenres.some((g) => g.toLowerCase() === selectedGenre.toLowerCase())) {
+          return false;
+        }
+      }
+      if (selectedEra !== 'All Eras') {
+        const yr = m.release_year || 2020;
+        if (selectedEra.includes('2020s') && yr < 2020) return false;
+        if (selectedEra.includes('2010s') && (yr < 2010 || yr > 2019)) return false;
+        if (selectedEra.includes('2000s') && (yr < 2000 || yr > 2009)) return false;
+        if (selectedEra.includes('1990s') && yr >= 2000) return false;
+      }
+      return true;
+    });
   };
 
   return (
@@ -182,6 +231,18 @@ const RecommendationsPage = () => {
                 Mood: {data.detected_emotion}
               </div>
 
+              {data.detected_intent && (
+                <div className="px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                  Intent: {data.detected_intent}
+                </div>
+              )}
+
+              {Array.isArray(data.detected_genres) && data.detected_genres.length > 0 && (
+                <div className="px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-bold">
+                  Genres: {data.detected_genres.slice(0, 3).join(', ')}
+                </div>
+              )}
+
               <div className="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-bold">
                 Confidence: {Math.round((data.confidence || 0.88) * 100)}%
               </div>
@@ -217,10 +278,19 @@ const RecommendationsPage = () => {
         onPlatformChange={setSelectedPlatform}
         selectedType={selectedType}
         onTypeChange={setSelectedType}
+        selectedGenre={selectedGenre}
+        onGenreChange={setSelectedGenre}
+        selectedEra={selectedEra}
+        onEraChange={setSelectedEra}
+        minRating={minRating}
+        onMinRatingChange={setMinRating}
         onResetFilters={() => {
           setSelectedLanguage("Any Language");
           setSelectedPlatform("Any Platform");
           setSelectedType("All Types");
+          setSelectedGenre("All Genres");
+          setSelectedEra("All Eras");
+          setMinRating(0);
         }}
       />
 
@@ -252,31 +322,19 @@ const RecommendationsPage = () => {
         </div>
       </div>
 
-      {/* Movie Recommendations Grid */}
-      <div>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight flex items-center gap-2">
-            Top Recommendations
-            {data?.recommendations && (
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-400 font-semibold">
-                {data.recommendations.length} movies
-              </span>
-            )}
-          </h2>
-        </div>
-
+      {/* Movie Recommendations — Horizontally Scrollable OTT rows */}
+      <div className="space-y-6">
         {/* Loading Skeletons */}
         {loading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {[...Array(8)].map((_, idx) => (
-              <SkeletonCard key={idx} />
-            ))}
+          <div className="space-y-8">
+            <SkeletonSectionRow />
+            <SkeletonSectionRow />
           </div>
         )}
 
         {/* Error State */}
         {error && !loading && (
-          <div className="p-8 rounded-3xl bg-rose-950/30 border border-rose-900/50 text-center space-y-4 max-w-xl mx-auto my-12">
+          <div className="p-8 rounded-3xl bg-rose-950/30 border border-rose-900/50 text-center space-y-4 max-w-xl mx-auto my-12 shadow-2xl">
             <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
             <h3 className="text-lg font-bold text-white">Backend Connection Required</h3>
             <p className="text-sm text-zinc-400 leading-relaxed">{error}</p>
@@ -289,26 +347,76 @@ const RecommendationsPage = () => {
           </div>
         )}
 
-        {/* Movie Cards */}
-        {!loading && !error && data?.recommendations && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
-          >
-            {data.recommendations.map((movie) => (
-              <MovieCard
-                key={movie.id}
-                movie={movie}
-                isFavorite={favoriteIds.has(movie.id)}
-                isWatched={watchedIds.has(movie.id)}
-                onToggleFavorite={handleToggleFavorite}
-                onToggleWatched={handleToggleWatched}
-                onHideMovie={handleHideMovie}
-              />
-            ))}
-          </motion.div>
-        )}
+        {!loading && !error && data && (() => {
+          const sectionOrder = [
+            'Perfect Matches',
+            'Editor\'s Picks',
+            'Top Rated',
+            'Trending Now',
+            'Hidden Gems',
+            'New Releases',
+            'Original Language',
+            'Dubbed Recommendations',
+            'Based On Your Favorites',
+            'Similar Movies',
+          ];
+
+          const sections = data.sections && typeof data.sections === 'object'
+            ? sectionOrder
+                .filter((name) => Array.isArray(data.sections[name]) && data.sections[name].length > 0)
+                .map((name) => ({
+                  name,
+                  movies: filterMovieList(data.sections[name]),
+                  subtitle: name === 'Dubbed Recommendations' ? 'Shown separately — native dubbed audio options' : undefined,
+                }))
+                .filter((sec) => sec.movies.length > 0)
+            : [];
+
+          const fallback = filterMovieList(data.recommendations || []);
+          const rows = sections.length > 0
+            ? sections
+            : [{ name: 'Top Recommendations', movies: fallback }];
+
+          if (rows.every((r) => r.movies.length === 0)) {
+            return (
+              <div className="glass-panel p-12 rounded-3xl text-center space-y-3 max-w-md mx-auto my-12 border border-zinc-800">
+                <Film className="w-12 h-12 text-zinc-600 mx-auto" />
+                <h3 className="text-lg font-bold text-white">No Movies Match Active Filters</h3>
+                <p className="text-xs text-zinc-400">
+                  Try adjusting or resetting your filter criteria to view recommendations.
+                </p>
+                <button
+                  onClick={() => {
+                    setSelectedLanguage("Any Language");
+                    setSelectedPlatform("Any Platform");
+                    setSelectedType("All Types");
+                    setSelectedGenre("All Genres");
+                    setSelectedEra("All Eras");
+                    setMinRating(0);
+                  }}
+                  className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shadow-md hover:bg-red-500 transition-all"
+                >
+                  Reset All Filters
+                </button>
+              </div>
+            );
+          }
+
+          return rows.map((row) => (
+            <OttSectionRow
+              key={row.name}
+              title={row.name}
+              subtitle={row.subtitle}
+              movies={row.movies}
+              favoriteIds={favoriteIds}
+              watchedIds={watchedIds}
+              onToggleFavorite={handleToggleFavorite}
+              onToggleWatched={handleToggleWatched}
+              onHideMovie={handleHideMovie}
+              onSelectMovie={(movie) => setSelectedMovieForDetails(movie)}
+            />
+          ));
+        })()}
       </div>
 
       {/* EXPLAINABLE AI SECTION */}
@@ -320,6 +428,34 @@ const RecommendationsPage = () => {
           languageFilter={data.language_filter || selectedLanguage}
           platformFilter={data.platform_filter || selectedPlatform}
           totalResults={data.recommendations?.length || 0}
+          detectedIntent={data.detected_intent}
+          detectedGenres={data.detected_genres}
+        />
+      )}
+
+      {/* Full Movie Details Modal */}
+      <MovieDetailsModal
+        isOpen={Boolean(selectedMovieForDetails)}
+        onClose={() => setSelectedMovieForDetails(null)}
+        movie={selectedMovieForDetails}
+        isFavorite={selectedMovieForDetails ? favoriteIds.has(selectedMovieForDetails.id) : false}
+        isWatched={selectedMovieForDetails ? watchedIds.has(selectedMovieForDetails.id) : false}
+        onToggleFavorite={handleToggleFavorite}
+        onToggleWatched={handleToggleWatched}
+        onHideMovie={handleHideMovie}
+        onWatchTrailer={(movie) => {
+          setSelectedMovieForDetails(null);
+          setSelectedMovieForTrailer(movie);
+        }}
+      />
+
+      {/* Standalone Trailer Modal */}
+      {selectedMovieForTrailer && (
+        <TrailerModal
+          isOpen={Boolean(selectedMovieForTrailer)}
+          onClose={() => setSelectedMovieForTrailer(null)}
+          trailerUrl={selectedMovieForTrailer.trailer_url}
+          title={selectedMovieForTrailer.title}
         />
       )}
     </div>

@@ -16,6 +16,19 @@ export const detectMood = async (text) => {
 
 export const getRecommendations = async (params) => {
   const payload = typeof params === 'string' ? { text: params } : params;
+  // Stable local session for recommendation diversity across refreshes
+  let sessionId = payload.session_id;
+  if (!sessionId) {
+    try {
+      sessionId = localStorage.getItem('moodflix_session_id');
+      if (!sessionId) {
+        sessionId = `sess_${Math.random().toString(36).slice(2)}_${Date.now()}`;
+        localStorage.setItem('moodflix_session_id', sessionId);
+      }
+    } catch {
+      sessionId = 'default';
+    }
+  }
   const response = await api.post('/recommend', {
     text: payload.text,
     recommendation_mode: payload.mode || payload.recommendation_mode || 'Match My Mood',
@@ -25,6 +38,7 @@ export const getRecommendations = async (params) => {
     media_type: payload.media_type || payload.type || 'All Types',
     min_year: payload.min_year || null,
     max_year: payload.max_year || null,
+    session_id: sessionId,
   });
   return response.data;
 };

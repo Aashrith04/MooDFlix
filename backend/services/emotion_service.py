@@ -36,11 +36,13 @@ class EmotionService:
             return
         
         try:
-            # pyrefly: ignore [missing-import]
-            from sentence_transformers import SentenceTransformer
-            logger.info("Loading SentenceTransformer model for emotion detection...")
-            self._st_model = SentenceTransformer('all-MiniLM-L6-v2')
+            from backend.services.model_loader import get_shared_st_model
+            logger.info("Loading SentenceTransformer for emotion detection...")
+            self._st_model = get_shared_st_model()
             
+            if self._st_model is None:
+                raise RuntimeError("Shared ST model unavailable")
+
             # Precompute emotion archetype embeddings
             descriptions = [EMOTION_DESCRIPTIONS[e] for e in SUPPORTED_EMOTIONS]
             embeddings = self._st_model.encode(descriptions)

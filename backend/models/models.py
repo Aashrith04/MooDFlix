@@ -17,6 +17,7 @@ class Movie(Base):
     backdrop_url = Column(String, nullable=True)
     trailer_url = Column(String, nullable=False)
     imdb_rating = Column(Float, nullable=False, default=7.0)
+    vote_count = Column(Integer, nullable=False, default=100)  # TMDB vote_count for quality ranking
     release_year = Column(Integer, nullable=False)
     runtime = Column(Integer, nullable=False)
     original_language = Column(String, nullable=False, default="en", index=True)
@@ -59,4 +60,14 @@ class MoodHistory(Base):
     recommendation_mode = Column(String, nullable=False)
     recommended_movie_ids = Column(String, nullable=False) # JSON list string of ids e.g. "[1, 4, 7]"
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class RecommendationHistory(Base):
+    """Tracks previously recommended movies to reduce repetition across sessions."""
+    __tablename__ = "recommendation_history"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    movie_id = Column(Integer, nullable=False, index=True)
+    session_id = Column(String, nullable=False, default="default", index=True)
+    recommended_at = Column(DateTime, default=datetime.utcnow, index=True)
 

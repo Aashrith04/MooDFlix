@@ -18,7 +18,7 @@ def format_movie_obj(movie: Movie) -> dict:
         "mood_tags": json.loads(movie.mood_tags) if movie.mood_tags and movie.mood_tags.startswith("[") else [m.strip() for m in movie.mood_tags.split(",")],
         "poster_url": movie.poster_url,
         "backdrop_url": movie.backdrop_url or movie.poster_url,
-        "trailer_url": movie.trailer_url,
+        "trailer_url": movie.trailer_url if movie.trailer_url and "search_query" not in movie.trailer_url and "/results?" not in movie.trailer_url else "",
         "imdb_rating": movie.imdb_rating,
         "release_year": movie.release_year,
         "runtime": movie.runtime,

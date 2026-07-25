@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, Search, Film, Trash2, Sparkles } from 'lucide-react';
+import { Heart, Search, Film, Sparkles } from 'lucide-react';
 import { getFavorites, removeFavorite } from '../services/api';
 import MovieCard from '../components/MovieCard';
 import SkeletonCard from '../components/SkeletonCard';
+import MovieDetailsModal from '../components/MovieDetailsModal';
+import TrailerModal from '../components/TrailerModal';
 import { useToast } from '../context/ToastContext';
 
 const FavoritesPage = () => {
@@ -11,6 +13,9 @@ const FavoritesPage = () => {
   const [favorites, setFavorites] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
+
+  const [selectedMovieForDetails, setSelectedMovieForDetails] = useState(null);
+  const [selectedMovieForTrailer, setSelectedMovieForTrailer] = useState(null);
 
   const fetchFavs = async () => {
     setLoading(true);
@@ -52,7 +57,7 @@ const FavoritesPage = () => {
         <div>
           <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
             <Heart className="w-8 h-8 text-red-500 fill-red-500" />
-            <span>My Saved Favorites</span>
+            <span>My Saved Watchlist</span>
           </h1>
           <p className="text-sm text-zinc-400 mt-1">
             Persisted in SQLite database — your handpicked emotional watchlist.
@@ -66,7 +71,7 @@ const FavoritesPage = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search favorites..."
+            placeholder="Search saved watchlist..."
             className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition-colors"
           />
         </div>
@@ -86,7 +91,7 @@ const FavoritesPage = () => {
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="text-center py-20 px-4 glass-panel rounded-3xl max-w-md mx-auto space-y-4 border border-zinc-800"
+          className="text-center py-20 px-4 glass-panel rounded-3xl max-w-md mx-auto space-y-4 border border-zinc-800 shadow-2xl"
         >
           <div className="w-16 h-16 rounded-full bg-red-600/10 border border-red-500/20 text-red-500 flex items-center justify-center mx-auto">
             <Film className="w-8 h-8" />
@@ -111,9 +116,37 @@ const FavoritesPage = () => {
               movie={fav.movie}
               isFavorite={true}
               onToggleFavorite={() => handleRemove(fav.movie_id)}
+              onSelectMovie={(movie) => setSelectedMovieForDetails(movie)}
+              onWatchTrailer={(movie) => setSelectedMovieForTrailer(movie)}
             />
           ))}
         </motion.div>
+      )}
+
+      {/* Full Movie Details Modal */}
+      <MovieDetailsModal
+        isOpen={Boolean(selectedMovieForDetails)}
+        onClose={() => setSelectedMovieForDetails(null)}
+        movie={selectedMovieForDetails}
+        isFavorite={true}
+        onToggleFavorite={(id) => {
+          handleRemove(id);
+          setSelectedMovieForDetails(null);
+        }}
+        onWatchTrailer={(movie) => {
+          setSelectedMovieForDetails(null);
+          setSelectedMovieForTrailer(movie);
+        }}
+      />
+
+      {/* Standalone Trailer Modal */}
+      {selectedMovieForTrailer && (
+        <TrailerModal
+          isOpen={Boolean(selectedMovieForTrailer)}
+          onClose={() => setSelectedMovieForTrailer(null)}
+          trailerUrl={selectedMovieForTrailer.trailer_url}
+          title={selectedMovieForTrailer.title}
+        />
       )}
     </div>
   );

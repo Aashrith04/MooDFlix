@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Sparkles, Brain, Cpu, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Brain, Cpu, ShieldCheck, CheckCircle2, Target } from 'lucide-react';
 
 const ExplainableAI = ({
   detectedEmotion,
@@ -8,9 +8,14 @@ const ExplainableAI = ({
   recommendationMode,
   languageFilter,
   platformFilter,
-  totalResults
+  totalResults,
+  detectedIntent,
+  detectedGenres,
 }) => {
   const confidencePct = Math.round((confidence || 0.88) * 100);
+  const genresLabel = Array.isArray(detectedGenres) && detectedGenres.length
+    ? detectedGenres.slice(0, 3).join(', ')
+    : 'Adaptive mix';
 
   return (
     <motion.div
@@ -18,10 +23,8 @@ const ExplainableAI = ({
       animate={{ opacity: 1, y: 0 }}
       className="glass-panel p-6 sm:p-8 rounded-3xl border border-amber-500/30 bg-amber-950/20 shadow-2xl relative overflow-hidden space-y-6 my-12"
     >
-      {/* Background glow */}
       <div className="absolute top-0 right-0 w-72 h-72 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-500/20 pb-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-amber-500/20 border border-amber-500/40 text-amber-400 flex items-center justify-center shadow-lg">
@@ -35,7 +38,7 @@ const ExplainableAI = ({
               </span>
             </h3>
             <p className="text-xs text-amber-200/70">
-              Transparent breakdown of the neural semantic vector matching algorithm and active constraints.
+              Curated catalog + hybrid OTT ranking (intent, genre, language, quality) — not embedding similarity search.
             </p>
           </div>
         </div>
@@ -46,50 +49,58 @@ const ExplainableAI = ({
         </div>
       </div>
 
-      {/* Breakdown Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Step 1: Emotion Analysis */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="p-4 rounded-2xl bg-zinc-950/70 border border-amber-500/20 space-y-2">
+          <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
+            <Target className="w-4 h-4" />
+            <span>1. Intent Detection</span>
+          </div>
+          <p className="text-xs text-zinc-300 font-medium leading-relaxed">
+            Detected intent <strong className="text-white">{detectedIntent || 'General'}</strong> with genre focus{' '}
+            <strong className="text-amber-300">{genresLabel}</strong> using hybrid keyword + semantic NLP.
+          </p>
+        </div>
+
         <div className="p-4 rounded-2xl bg-zinc-950/70 border border-amber-500/20 space-y-2">
           <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
             <Cpu className="w-4 h-4" />
-            <span>1. Emotion Detection</span>
+            <span>2. Emotion Detection</span>
           </div>
           <p className="text-xs text-zinc-300 font-medium leading-relaxed">
-            Identified primary mood as <strong className="text-white">{detectedEmotion}</strong> with{' '}
-            <strong className="text-amber-300">{confidencePct}% confidence</strong> using Sentence-Transformer NLP embeddings.
+            Identified mood as <strong className="text-white">{detectedEmotion}</strong> with{' '}
+            <strong className="text-amber-300">{confidencePct}% confidence</strong> via Sentence-Transformer embeddings.
           </p>
         </div>
 
-        {/* Step 2: Strategy Intent */}
         <div className="p-4 rounded-2xl bg-zinc-950/70 border border-amber-500/20 space-y-2">
           <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
             <Sparkles className="w-4 h-4" />
-            <span>2. Strategy Mode</span>
+            <span>3. Strategy Mode</span>
           </div>
           <p className="text-xs text-zinc-300 font-medium leading-relaxed">
-            Applied <strong className="text-white">{recommendationMode}</strong> mode. Movies are re-ranked to specifically fulfill this emotional objective.
+            Applied <strong className="text-white">{recommendationMode}</strong>. Candidates are re-ranked for this objective with diversity sampling.
           </p>
         </div>
 
-        {/* Step 3: Constraints */}
         <div className="p-4 rounded-2xl bg-zinc-950/70 border border-amber-500/20 space-y-2">
           <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
             <ShieldCheck className="w-4 h-4" />
-            <span>3. Active Filters</span>
+            <span>4. Active Filters</span>
           </div>
           <p className="text-xs text-zinc-300 font-medium leading-relaxed">
-            Filtered by Language (<strong className="text-white">{languageFilter}</strong>) & Platform (<strong className="text-white">{platformFilter}</strong>). Excluded watched/hidden movies.
+            Language (<strong className="text-white">{languageFilter}</strong>) & Platform (
+            <strong className="text-white">{platformFilter}</strong>). Excluded watched, hidden, and recently recommended titles.
           </p>
         </div>
 
-        {/* Step 4: Vector Matching */}
-        <div className="p-4 rounded-2xl bg-zinc-950/70 border border-amber-500/20 space-y-2">
+        <div className="p-4 rounded-2xl bg-zinc-950/70 border border-amber-500/20 space-y-2 sm:col-span-2 lg:col-span-2">
           <div className="flex items-center gap-2 text-amber-400 text-xs font-bold uppercase tracking-wider">
             <CheckCircle2 className="w-4 h-4" />
-            <span>4. Vector Cosine Distance</span>
+            <span>5. Ranking & Diversity</span>
           </div>
           <p className="text-xs text-zinc-300 font-medium leading-relaxed">
-            Calculated 384-dimensional cosine distance between your text prompt and movie overviews/mood tags to return top matches.
+            Quality-weighted ranking (rating, vote count, intent, genre, language) — not embedding similarity search.
+            Top titles are diversity-sampled so each refresh feels fresh.
           </p>
         </div>
       </div>
