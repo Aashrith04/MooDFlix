@@ -1,15 +1,13 @@
 import os
 import json
 import logging
+import traceback
 from dotenv import load_dotenv
 from sqlalchemy import text
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-
-
-#.\.venv\Scripts\activate --> activate the virtual environment in the terminal  --> run this command in the terminal to activate the virtual environment
-#uvicorn backend.main:app --reload --reload-dir backend --port 8000  -- backend terminal running 
 
 # Load environment variables from .env
 load_dotenv()
@@ -33,25 +31,26 @@ logging.basicConfig(
 )
 logger = logging.getLogger("moodflix")
 
-# Migration helper for SQLite table evolution
+# Migration helper for database schema evolution
 def ensure_schema_migrations():
     try:
         with engine.connect() as conn:
-            table_info = conn.execute(text("PRAGMA table_info(movies);")).fetchall()
-            if table_info:
-                column_names = [row[1] for row in table_info]
-                if "tmdb_id" not in column_names:
-                    logger.info("Migrating SQLite schema: Adding tmdb_id column to movies table...")
-                    conn.execute(text("ALTER TABLE movies ADD COLUMN tmdb_id INTEGER;"))
-                    conn.commit()
-                if "backdrop_url" not in column_names:
-                    logger.info("Migrating SQLite schema: Adding backdrop_url column to movies table...")
-                    conn.execute(text("ALTER TABLE movies ADD COLUMN backdrop_url TEXT;"))
-                    conn.commit()
-                if "vote_count" not in column_names:
-                    logger.info("Migrating SQLite schema: Adding vote_count column to movies table...")
-                    conn.execute(text("ALTER TABLE movies ADD COLUMN vote_count INTEGER DEFAULT 100;"))
-                    conn.commit()
+            if engine.name == "sqlite":
+                table_info = conn.execute(text("PRAGMA table_info(movies);")).fetchall()
+                if table_info:
+                    column_names = [row[1] for row in table_info]
+                    if "tmdb_id" not in column_names:
+                        logger.info("Migrating SQLite schema: Adding tmdb_id column to movies table...")
+                        conn.execute(text("ALTER TABLE movies ADD COLUMN tmdb_id INTEGER;"))
+                        conn.commit()
+                    if "backdrop_url" not in column_names:
+                        logger.info("Migrating SQLite schema: Adding backdrop_url column to movies table...")
+                        conn.execute(text("ALTER TABLE movies ADD COLUMN backdrop_url TEXT;"))
+                        conn.commit()
+                    if "vote_count" not in column_names:
+                        logger.info("Migrating SQLite schema: Adding vote_count column to movies table...")
+                        conn.execute(text("ALTER TABLE movies ADD COLUMN vote_count INTEGER DEFAULT 100;"))
+                        conn.commit()
 
             # Ensure recommendation_history exists (also created via Base.metadata)
             conn.execute(text("""
@@ -88,14 +87,44 @@ app = FastAPI(
     version="2.3.0"
 )
 
-# Configure CORS
+# Allowed Origins for CORS (Supporting Vercel Frontend, Vercel Preview Deployments, Render & Local Dev)
+allowed_origins = [
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:8000",
+    "https://moo-d-flix-7guq03gs7-inturiaashrithchowdary-7295s-projects.vercel.app",
+    "https://moodflix-e5hm.onrender.com",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    logger.error(f"❌ Unhandled Exception on {request.method} {request.url.path}: {exc}", exc_info=True)
+    origin = request.headers.get("origin") or "*"
+    headers = {
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Credentials": "true",
+        "Access-Control-Allow-Headers": "*",
+        "Access-Control-Allow-Methods": "*",
+    }
+    return JSONResponse(
+        status_code=500,
+        content={
+            "detail": "Internal Server Error in MoodFlix API",
+            "error": str(exc),
+            "traceback": traceback.format_exc().splitlines()[-6:]
+        },
+        headers=headers
+    )
 
 def seed_database():
     db: Session = SessionLocal()
