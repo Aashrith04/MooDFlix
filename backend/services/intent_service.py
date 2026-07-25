@@ -185,7 +185,12 @@ class IntentService:
                 raise RuntimeError("Shared ST model unavailable")
             labels = list(INTENT_SEMANTIC_DESCRIPTIONS.keys())
             texts = [INTENT_SEMANTIC_DESCRIPTIONS[l] for l in labels]
-            embeddings = self._st_model.encode(texts)
+            try:
+                import torch
+                with torch.no_grad():
+                    embeddings = self._st_model.encode(texts, show_progress_bar=False)
+            except ImportError:
+                embeddings = self._st_model.encode(texts, show_progress_bar=False)
             for idx, label in enumerate(labels):
                 self._intent_embeddings[label] = embeddings[idx]
             self._initialized = True

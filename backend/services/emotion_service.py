@@ -45,7 +45,12 @@ class EmotionService:
 
             # Precompute emotion archetype embeddings
             descriptions = [EMOTION_DESCRIPTIONS[e] for e in SUPPORTED_EMOTIONS]
-            embeddings = self._st_model.encode(descriptions)
+            try:
+                import torch
+                with torch.no_grad():
+                    embeddings = self._st_model.encode(descriptions, show_progress_bar=False)
+            except ImportError:
+                embeddings = self._st_model.encode(descriptions, show_progress_bar=False)
             
             for idx, emotion in enumerate(SUPPORTED_EMOTIONS):
                 self._emotion_embeddings[emotion] = embeddings[idx]
@@ -70,7 +75,12 @@ class EmotionService:
 
         if self._st_model is not None and self._emotion_embeddings:
             try:
-                input_emb = self._st_model.encode([text])[0]
+                try:
+                    import torch
+                    with torch.no_grad():
+                        input_emb = self._st_model.encode([text], show_progress_bar=False)[0]
+                except ImportError:
+                    input_emb = self._st_model.encode([text], show_progress_bar=False)[0]
                 
                 scores = []
                 for emotion, emb in self._emotion_embeddings.items():
