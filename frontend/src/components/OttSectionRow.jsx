@@ -174,12 +174,11 @@ const OttSectionRow = ({
           {deduplicatedMovies.map((movie, idx) => (
             <motion.div
               key={`${movie.id}-${movie.tmdb_id || movie.title}`}
-              initial={{ opacity: 0, y: 22, rotateY: -12 }}
-              whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
+              initial={{ opacity: 0.01, y: 18, rotateY: -8 }}
+              animate={{ opacity: 1, y: 0, rotateY: 0 }}
               transition={{
-                duration: 0.5,
-                delay: Math.min(idx * 0.05, 0.3),
+                duration: 0.42,
+                delay: Math.min(idx * 0.04, 0.24),
                 ease: CYBER_EASE,
               }}
               className="w-72 sm:w-80 shrink-0 flex flex-col"

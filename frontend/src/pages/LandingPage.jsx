@@ -761,11 +761,11 @@ const LandingPage = () => {
             viewport={{ once: true, amount: 0.12 }}
             transition={{ duration: 0.6, ease: CYBER_EASE }}
             style={{ transformPerspective: 1200 }}
-            className="rim-light-frame relative glass-panel p-6 sm:p-10 space-y-8 shadow-2xl"
+            className="rim-light-frame relative overflow-visible glass-panel p-6 sm:p-10 space-y-8 shadow-2xl"
           >
             <CrosshairReticles active />
 
-            <form onSubmit={handleSubmit} className="space-y-8">
+            <form onSubmit={handleSubmit} className="space-y-8 overflow-visible">
               <div className="relative space-y-2.5">
                 <div className="flex items-center justify-between">
                   <label
@@ -846,23 +846,26 @@ const LandingPage = () => {
                 </div>
               </div>
 
-              {/* Personalization Filter Controls */}
-              <FilterBar
-                selectedLanguage={selectedLanguage}
-                onLanguageChange={setSelectedLanguage}
-                selectedPlatform={selectedPlatform}
-                onPlatformChange={setSelectedPlatform}
-                selectedType={selectedType}
-                onTypeChange={setSelectedType}
-                onResetFilters={() => {
-                  setSelectedLanguage('Any Language');
-                  setSelectedPlatform('Any Platform');
-                  setSelectedType('All Types');
-                }}
-              />
+              {/* Personalization Filter Controls (elevated stacking context) */}
+              <div className="relative z-40 overflow-visible">
+                <FilterBar
+                  showReticles={false}
+                  selectedLanguage={selectedLanguage}
+                  onLanguageChange={setSelectedLanguage}
+                  selectedPlatform={selectedPlatform}
+                  onPlatformChange={setSelectedPlatform}
+                  selectedType={selectedType}
+                  onTypeChange={setSelectedType}
+                  onResetFilters={() => {
+                    setSelectedLanguage('Any Language');
+                    setSelectedPlatform('Any Platform');
+                    setSelectedType('All Types');
+                  }}
+                />
+              </div>
 
               {/* Strategy Mode Selection with KineticOptionPill & 3D Flip-in */}
-              <div id="strategy-modes" className="space-y-3 scroll-mt-28 perspective-1000">
+              <div id="strategy-modes" className="relative z-10 space-y-3 scroll-mt-28 perspective-1000">
                 <label className="font-mono text-[10px] font-medium text-[#eceff3]/55 uppercase tracking-[0.24em] block">
                   Strategy Mode
                 </label>
@@ -921,16 +924,18 @@ const LandingPage = () => {
               </div>
 
               {/* Primary Magnetic Submit Button */}
-              <MagneticButton className="w-full rounded-full" strength={4}>
-                <button
-                  type="submit"
-                  className="w-full py-4 px-6 rounded-full bg-[#f0f0eb] hover:bg-[#86bece] text-[#060709] font-display font-bold text-sm sm:text-base tracking-wide flex items-center justify-center gap-3 transition-colors duration-300 shadow-[0_12px_32px_rgba(134,190,206,0.16)]"
-                >
-                  <Sparkles className="w-4 h-4" />
-                  <span>Generate AI Movie Recommendations</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </MagneticButton>
+              <div className="relative z-10">
+                <MagneticButton className="w-full rounded-full" strength={4}>
+                  <button
+                    type="submit"
+                    className="w-full py-4 px-6 rounded-full bg-[#f0f0eb] hover:bg-[#86bece] text-[#060709] font-display font-bold text-sm sm:text-base tracking-wide flex items-center justify-center gap-3 transition-colors duration-300 shadow-[0_12px_32px_rgba(134,190,206,0.16)]"
+                  >
+                    <Sparkles className="w-4 h-4" />
+                    <span>Generate AI Movie Recommendations</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </MagneticButton>
+              </div>
             </form>
           </motion.div>
         </div>

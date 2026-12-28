@@ -11,6 +11,7 @@ import { useCanHover3D } from './useCanHover3D';
 /**
  * Elastic magnetic wrapper for CTAs, nav pills, scroll arrows, and modal actions.
  * Pulls gently toward the cursor (+/- strength px) and snaps back with a spring.
+ * Note: sheen overlay is strictly pointer-events-none so child buttons/submits always fire.
  */
 const MagneticButton = ({
   children,
@@ -18,6 +19,7 @@ const MagneticButton = ({
   strength = MOTION_3D.magneticStrength,
   sheen = true,
   disabled = false,
+  ...rest
 }) => {
   const ref = useRef(null);
   const prefersReducedMotion = useReducedMotion();
@@ -48,17 +50,18 @@ const MagneticButton = ({
       ref={ref}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={active ? { x, y, transformStyle: 'preserve-3d' } : undefined}
-      whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+      style={active ? { x, y } : undefined}
+      whileTap={prefersReducedMotion || disabled ? undefined : { scale: 0.96 }}
       className={`group/mag relative inline-flex ${sheen ? 'magnetic-gloss-host' : ''} ${className}`}
+      {...rest}
     >
       {children}
       {sheen && !prefersReducedMotion && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] overflow-hidden z-10"
         >
-          <span className="magnetic-gloss-sweep" />
+          <span className="magnetic-gloss-sweep pointer-events-none" />
         </span>
       )}
     </motion.div>

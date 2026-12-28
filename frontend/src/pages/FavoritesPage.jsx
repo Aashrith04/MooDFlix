@@ -141,10 +141,9 @@ const FavoritesPage = () => {
           {filtered.map((fav, idx) => (
             <motion.div
               key={fav.id}
-              initial={{ opacity: 0, y: 24, rotateY: -12 }}
-              whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
-              viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.5, delay: Math.min(idx * 0.05, 0.25), ease: CYBER_EASE }}
+              initial={{ opacity: 0.01, y: 18, rotateY: -8 }}
+              animate={{ opacity: 1, y: 0, rotateY: 0 }}
+              transition={{ duration: 0.42, delay: Math.min(idx * 0.04, 0.24), ease: CYBER_EASE }}
               className="flex flex-col h-full"
             >
               <MovieCard

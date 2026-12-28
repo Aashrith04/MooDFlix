@@ -11,6 +11,7 @@ const KineticOptionPill = ({
   children,
   active = false,
   className = '',
+  contentClassName = 'inline-flex items-center justify-center gap-2',
   onClick,
   type = 'button',
   disabled = false,
@@ -20,6 +21,7 @@ const KineticOptionPill = ({
   'aria-label': ariaLabel,
   'aria-pressed': ariaPressed,
   'aria-expanded': ariaExpanded,
+  ...rest
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const canHover = useCanHover3D();
@@ -63,6 +65,7 @@ const KineticOptionPill = ({
       className={`group/pill relative overflow-hidden isolate transition-shadow duration-300 ${
         active ? 'shadow-[0_0_0_1px_rgba(134,190,206,0.55),0_6px_18px_rgba(134,190,206,0.16)]' : ''
       } ${className}`}
+      {...rest}
     >
       {/* Optional Framer Motion shared layoutId sliding active background */}
       {layoutId && active && (
@@ -81,7 +84,7 @@ const KineticOptionPill = ({
         />
       )}
 
-      <span className="relative z-10 inline-flex items-center justify-center gap-[inherit] w-full h-full">
+      <span className={`relative z-10 w-full h-full ${contentClassName}`}>
         {children}
       </span>
     </motion.button>

@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Filter, Globe, Tv, Film, ChevronDown, RefreshCw, Star, Calendar, Sparkles, Check,
@@ -41,101 +42,159 @@ const RATING_OPTIONS = [
 ];
 
 /**
- * 3D perspective unfolding filter dropdown populated with KineticOptionPills.
+ * 3D perspective unfolding filter dropdown rendered into document.body via createPortal
+ * with solid opaque obsidian surface so it never clips or renders behind sibling cards.
  */
-const FilterSelect3D = ({ icon: Icon, iconClass = 'text-[#86bece]', label, valueLabel, options, selectedValue, onSelect }) => {
+const FilterSelect3D = ({
+  icon: Icon,
+  iconClass = 'text-[#86bece]',
+  label,
+  valueLabel,
+  options,
+  selectedValue,
+  onSelect,
+}) => {
   const [open, setOpen] = useState(false);
-  const wrapperRef = useRef(null);
+  const [menuPos, setMenuPos] = useState({ top: 0, left: 0, width: 240, maxHeight: 260, openUp: false });
+  const triggerRef = useRef(null);
+  const menuRef = useRef(null);
+
+  const updatePosition = useCallback(() => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom - 16;
+    const spaceAbove = rect.top - 16;
+    const preferredHeight = Math.min(264, options.length * 38 + 16);
+    const openUp = spaceBelow < Math.min(180, preferredHeight) && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(140, Math.min(264, openUp ? spaceAbove : spaceBelow));
+
+    setMenuPos({
+      top: openUp ? rect.top - 8 : rect.bottom + 8,
+      left: Math.max(12, Math.min(rect.left, window.innerWidth - rect.width - 12)),
+      width: rect.width,
+      maxHeight,
+      openUp,
+    });
+  }, [options.length]);
 
   useEffect(() => {
     if (!open) return undefined;
+    updatePosition();
+
     const handleClickOutside = (e) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target)) {
+      const clickedTrigger = triggerRef.current && triggerRef.current.contains(e.target);
+      const clickedMenu = menuRef.current && menuRef.current.contains(e.target);
+      if (!clickedTrigger && !clickedMenu) {
         setOpen(false);
       }
     };
     const handleEsc = (e) => {
       if (e.key === 'Escape') setOpen(false);
     };
+    const handleReposition = () => updatePosition();
+
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleEsc);
+    window.addEventListener('scroll', handleReposition, true);
+    window.addEventListener('resize', handleReposition);
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleEsc);
+      window.removeEventListener('scroll', handleReposition, true);
+      window.removeEventListener('resize', handleReposition);
     };
-  }, [open]);
+  }, [open, updatePosition]);
 
   const isFiltered = options[0]?.value !== selectedValue;
 
   return (
-    <div ref={wrapperRef} className={`relative space-y-1.5 ${open ? 'z-30' : 'z-10'}`}>
-      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#eceff3]/50 flex items-center justify-between">
-        <span className="flex items-center gap-1.5">
-          <Icon className={`w-3 h-3 ${iconClass}`} />
+    <div className="relative space-y-1.5">
+      <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#eceff3]/55 flex items-center justify-between">
+        <span className="flex items-center gap-2">
+          <Icon className={`w-3 h-3 shrink-0 ${iconClass}`} />
           <span>{label}</span>
         </span>
         {isFiltered && <span className="w-1.5 h-1.5 rounded-full bg-[#86bece]" />}
       </span>
 
-      <KineticOptionPill
-        active={open || isFiltered}
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        aria-label={`${label}: ${valueLabel}`}
-        className={`w-full px-3.5 py-2.5 border text-xs transition-colors flex items-center justify-between ${
-          open
-            ? 'bg-[#0b0d12] border-[#86bece] text-[#eceff3]'
-            : isFiltered
-            ? 'bg-[#86bece]/10 border-[#86bece]/50 text-[#eceff3]'
-            : 'bg-[#060709] border-[#eceff3]/12 text-[#eceff3]/80 hover:border-[#86bece]/50'
-        }`}
-      >
-        <span className="w-full flex items-center justify-between gap-2">
+      <div ref={triggerRef}>
+        <KineticOptionPill
+          active={open || isFiltered}
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-haspopup="listbox"
+          aria-label={`${label}: ${valueLabel}`}
+          contentClassName="flex items-center justify-between gap-2"
+          className={`w-full px-3.5 py-2.5 border text-xs transition-colors ${
+            open
+              ? 'bg-[#0b0d11] border-[#86bece] text-[#eceff3]'
+              : isFiltered
+              ? 'bg-[#0d1920] border-[#86bece]/60 text-[#eceff3]'
+              : 'bg-[#060709] border-[#eceff3]/14 text-[#eceff3]/85 hover:border-[#86bece]/60'
+          }`}
+        >
           <span className="truncate">{valueLabel}</span>
           <ChevronDown
             className={`w-3.5 h-3.5 text-[#86bece] shrink-0 transition-transform duration-300 ${
               open ? 'rotate-180' : ''
             }`}
           />
-        </span>
-      </KineticOptionPill>
+        </KineticOptionPill>
+      </div>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, rotateX: -12, scale: 0.96, y: -4 }}
-            animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
-            exit={{ opacity: 0, rotateX: -10, scale: 0.96, y: -4 }}
-            transition={{ duration: 0.24, ease: CYBER_EASE }}
-            style={{ transformOrigin: 'top center', transformPerspective: 800 }}
-            className="absolute left-0 right-0 top-full mt-2 bg-[#080a0f]/96 backdrop-blur-xl border border-[#86bece]/40 shadow-[0_22px_48px_rgba(0,0,0,0.75)] p-2 max-h-60 overflow-y-auto scrollbar-none space-y-1"
-          >
-            {options.map((opt) => {
-              const isSelected = opt.value === selectedValue;
-              return (
-                <KineticOptionPill
-                  key={String(opt.value)}
-                  active={isSelected}
-                  onClick={() => {
-                    onSelect(opt.value);
-                    setOpen(false);
-                  }}
-                  className={`w-full px-3 py-2 text-xs text-left transition-colors ${
-                    isSelected
-                      ? 'bg-[#f0f0eb] text-[#060709] font-medium'
-                      : 'text-[#eceff3]/75 hover:bg-[#86bece]/12 hover:text-[#eceff3]'
-                  }`}
-                >
-                  <span className="w-full flex items-center justify-between gap-2">
-                    <span className="truncate">{opt.label}</span>
-                    {isSelected && <Check className="w-3 h-3 shrink-0" />}
-                  </span>
-                </KineticOptionPill>
-              );
-            })}
-          </motion.div>
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                ref={menuRef}
+                role="listbox"
+                aria-label={label}
+                initial={{ opacity: 0, rotateX: menuPos.openUp ? 10 : -10, scale: 0.96, y: menuPos.openUp ? 6 : -6 }}
+                animate={{ opacity: 1, rotateX: 0, scale: 1, y: 0 }}
+                exit={{ opacity: 0, rotateX: menuPos.openUp ? 10 : -10, scale: 0.96, y: menuPos.openUp ? 6 : -6 }}
+                transition={{ duration: 0.22, ease: CYBER_EASE }}
+                style={{
+                  position: 'fixed',
+                  top: menuPos.openUp ? 'auto' : `${menuPos.top}px`,
+                  bottom: menuPos.openUp ? `${window.innerHeight - menuPos.top}px` : 'auto',
+                  left: `${menuPos.left}px`,
+                  width: `${menuPos.width}px`,
+                  maxHeight: `${menuPos.maxHeight}px`,
+                  transformOrigin: menuPos.openUp ? 'bottom center' : 'top center',
+                  transformPerspective: 800,
+                }}
+                className="z-[9999] bg-[#0b0d11] border border-[#86bece]/40 shadow-[0_24px_60px_rgba(0,0,0,0.9),0_0_0_1px_rgba(6,7,9,0.9)] p-2 overflow-y-auto space-y-1"
+              >
+                {options.map((opt) => {
+                  const isSelected = opt.value === selectedValue;
+                  return (
+                    <KineticOptionPill
+                      key={String(opt.value)}
+                      active={isSelected}
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        onSelect(opt.value);
+                        setOpen(false);
+                      }}
+                      contentClassName="flex items-center justify-between gap-2"
+                      className={`w-full px-3 py-2 text-xs text-left transition-colors ${
+                        isSelected
+                          ? 'bg-[#f0f0eb] text-[#060709] font-medium'
+                          : 'bg-[#0b0d11] text-[#eceff3]/85 hover:bg-[#142029] hover:text-[#eceff3]'
+                      }`}
+                    >
+                      <span className="truncate">{opt.label}</span>
+                      {isSelected && <Check className="w-3 h-3 shrink-0" />}
+                    </KineticOptionPill>
+                  );
+                })}
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </div>
   );
 };
@@ -154,6 +213,7 @@ const FilterBar = ({
   minRating = 0,
   onMinRatingChange,
   onResetFilters,
+  showReticles = true,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
 
@@ -170,20 +230,20 @@ const FilterBar = ({
     RATING_OPTIONS.find((r) => r.value === minRating)?.label || 'Any Rating';
 
   return (
-    <div className="relative bg-[#0b0d12]/80 border border-[#eceff3]/12 p-4 sm:p-5 backdrop-blur-md space-y-4">
-      <CrosshairReticles size="xs" active={activeCount > 0} />
+    <div className="relative z-40 overflow-visible bg-[#0b0d11] border border-[#eceff3]/12 p-4 sm:p-5 space-y-4">
+      {showReticles && <CrosshairReticles size="xs" active={activeCount > 0} />}
 
       <div className="flex items-center justify-between gap-3">
-        <KineticOptionPill
-          active={activeCount > 0}
+        <button
+          type="button"
           onClick={() => setIsOpen(!isOpen)}
           aria-expanded={isOpen}
-          className="px-2.5 py-1.5 border border-transparent hover:border-[#eceff3]/15 font-mono text-[11px] uppercase tracking-[0.2em] text-[#eceff3]/80 hover:text-[#eceff3]"
+          className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-[#eceff3]/85 hover:text-[#eceff3] transition-colors py-1"
         >
-          <Filter className="w-3.5 h-3.5 text-[#86bece]" />
+          <Filter className="w-3.5 h-3.5 text-[#86bece] shrink-0" />
           <span>Multi-Filter Controls</span>
           {activeCount > 0 && (
-            <span className="px-2 py-0.5 bg-[#f0f0eb] text-[#060709] font-mono text-[10px] font-medium">
+            <span className="ml-1 px-2 py-0.5 bg-[#f0f0eb] text-[#060709] font-mono text-[10px] font-medium">
               {String(activeCount).padStart(2, '0')} ACTIVE
             </span>
           )}
@@ -192,7 +252,7 @@ const FilterBar = ({
               isOpen ? 'rotate-180' : ''
             }`}
           />
-        </KineticOptionPill>
+        </button>
 
         {activeCount > 0 && (
           <MagneticButton strength={4} sheen={false}>
@@ -210,7 +270,7 @@ const FilterBar = ({
 
       {/* Filter Options Grid */}
       <div
-        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-[#eceff3]/10 perspective-1000 ${
+        className={`grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pt-4 border-t border-[#eceff3]/10 overflow-visible ${
           isOpen ? 'grid' : 'hidden md:grid'
         }`}
       >

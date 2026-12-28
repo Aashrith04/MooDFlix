@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { RefreshCw, AlertCircle, ArrowLeft, Globe, Film } from 'lucide-react';
 import {
-  getRecommendations, getFavorites, addFavorite, removeFavorite,
+  API_BASE_URL, getRecommendations, getFavorites, addFavorite, removeFavorite,
   getWatched, addWatched, removeWatched, addHidden,
 } from '../services/api';
 import OttSectionRow from '../components/OttSectionRow';
@@ -40,11 +40,30 @@ const RecommendationsPage = () => {
   const initialPlatform = location.state?.streaming_platform || 'Any Platform';
   const initialType = location.state?.media_type || 'All Types';
 
-  const [inputText] = useState(initialText);
+  const [inputText, setInputText] = useState(initialText);
   const [currentMode, setCurrentMode] = useState(initialMode);
   const [selectedLanguage, setSelectedLanguage] = useState(initialLang);
   const [selectedPlatform, setSelectedPlatform] = useState(initialPlatform);
   const [selectedType, setSelectedType] = useState(initialType);
+
+  // Sync incoming navigation state when navigating to /recommendations with a new query
+  useEffect(() => {
+    if (location.state?.text) {
+      setInputText((prev) => (location.state.text !== prev ? location.state.text : prev));
+    }
+    if (location.state?.mode) {
+      setCurrentMode((prev) => (location.state.mode !== prev ? location.state.mode : prev));
+    }
+    if (location.state?.language) {
+      setSelectedLanguage((prev) => (location.state.language !== prev ? location.state.language : prev));
+    }
+    if (location.state?.streaming_platform) {
+      setSelectedPlatform((prev) => (location.state.streaming_platform !== prev ? location.state.streaming_platform : prev));
+    }
+    if (location.state?.media_type) {
+      setSelectedType((prev) => (location.state.media_type !== prev ? location.state.media_type : prev));
+    }
+  }, [location.state]);
   const [selectedGenre, setSelectedGenre] = useState('All Genres');
   const [selectedEra, setSelectedEra] = useState('All Eras');
   const [minRating, setMinRating] = useState(0);
@@ -84,8 +103,19 @@ const RecommendationsPage = () => {
       setData(res);
     } catch (err) {
       console.error('Recommendation error:', err);
-      setError('Failed to fetch recommendations. Ensure FastAPI backend is running.');
-      addToast('Failed to load recommendations. Check backend server.', 'error');
+      const detail = err?.response?.data?.detail;
+      const isTimeout = err?.code === 'ECONNABORTED';
+      const isLocalFallback = API_BASE_URL.includes('127.0.0.1') || API_BASE_URL.includes('localhost');
+      const isProdHost = typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname);
+      const message = isTimeout
+        ? `Request timed out while contacting ${API_BASE_URL}. If the backend is waking up on Render, wait a moment and click Retry.`
+        : detail
+        ? `API error: ${detail}`
+        : isLocalFallback && isProdHost
+        ? `Frontend is pointing to ${API_BASE_URL} instead of a live backend URL. Set VITE_API_URL in Vercel Environment Variables and redeploy.`
+        : `Could not reach ${API_BASE_URL} (${err?.message || 'Network Error'}). Check that the FastAPI backend is running and allows CORS from this origin.`;
+      setError(message);
+      addToast('Failed to load recommendations.', 'error');
     } finally {
       setLoading(false);
     }
@@ -94,7 +124,7 @@ const RecommendationsPage = () => {
   useEffect(() => {
     fetchUserData();
     fetchRecommendationsList();
-  }, [currentMode, selectedLanguage, selectedPlatform, selectedType]);
+  }, [inputText, currentMode, selectedLanguage, selectedPlatform, selectedType]);
 
   const handleToggleFavorite = async (movieId) => {
     try {
@@ -284,32 +314,34 @@ const RecommendationsPage = () => {
         </motion.div>
       )}
 
-      {/* Filter Controls Bar */}
-      <FilterBar
-        selectedLanguage={selectedLanguage}
-        onLanguageChange={setSelectedLanguage}
-        selectedPlatform={selectedPlatform}
-        onPlatformChange={setSelectedPlatform}
-        selectedType={selectedType}
-        onTypeChange={setSelectedType}
-        selectedGenre={selectedGenre}
-        onGenreChange={setSelectedGenre}
-        selectedEra={selectedEra}
-        onEraChange={setSelectedEra}
-        minRating={minRating}
-        onMinRatingChange={setMinRating}
-        onResetFilters={() => {
-          setSelectedLanguage('Any Language');
-          setSelectedPlatform('Any Platform');
-          setSelectedType('All Types');
-          setSelectedGenre('All Genres');
-          setSelectedEra('All Eras');
-          setMinRating(0);
-        }}
-      />
+      {/* Filter Controls Bar (elevated stacking context) */}
+      <div className="relative z-40 overflow-visible">
+        <FilterBar
+          selectedLanguage={selectedLanguage}
+          onLanguageChange={setSelectedLanguage}
+          selectedPlatform={selectedPlatform}
+          onPlatformChange={setSelectedPlatform}
+          selectedType={selectedType}
+          onTypeChange={setSelectedType}
+          selectedGenre={selectedGenre}
+          onGenreChange={setSelectedGenre}
+          selectedEra={selectedEra}
+          onEraChange={setSelectedEra}
+          minRating={minRating}
+          onMinRatingChange={setMinRating}
+          onResetFilters={() => {
+            setSelectedLanguage('Any Language');
+            setSelectedPlatform('Any Platform');
+            setSelectedType('All Types');
+            setSelectedGenre('All Genres');
+            setSelectedEra('All Eras');
+            setMinRating(0);
+          }}
+        />
+      </div>
 
       {/* Sliding 3D Pill Switchers: Recommendation Strategy Mode & Media Format */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+      <div className="relative z-10 grid grid-cols-1 xl:grid-cols-2 gap-6">
         <div className="space-y-3">
           <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#eceff3]/50">
             Recommendation Strategy Mode
