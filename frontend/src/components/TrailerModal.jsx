@@ -1,8 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Film, ExternalLink, VideoOff, AlertTriangle } from 'lucide-react';
-import CrosshairReticles from './motion/CrosshairReticles';
-import { CYBER_EASE } from './motion/constants';
+import { CrosshairReticles, MagneticButton, CYBER_EASE } from './motion';
 
 const TrailerModal = ({ isOpen, onClose, trailerUrl, title }) => {
   const [embedFailed, setEmbedFailed] = useState(false);
@@ -55,13 +54,17 @@ const TrailerModal = ({ isOpen, onClose, trailerUrl, title }) => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-[#060709]/88 backdrop-blur-md">
+      <div
+        style={{ perspective: '1200px' }}
+        className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 lg:p-8 bg-[#060709]/88 backdrop-blur-lg"
+      >
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 18 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: 18 }}
-          transition={{ duration: 0.32, ease: CYBER_EASE }}
-          className="relative w-full max-w-4xl bg-[#0b0d12] border border-[#eceff3]/15 overflow-hidden shadow-2xl flex flex-col"
+          initial={{ opacity: 0, scale: 0.9, rotateX: 10, z: -60 }}
+          animate={{ opacity: 1, scale: 1, rotateX: 0, z: 0 }}
+          exit={{ opacity: 0, scale: 0.9, rotateX: 10, z: -60 }}
+          transition={{ duration: 0.36, ease: CYBER_EASE }}
+          style={{ transformStyle: 'preserve-3d' }}
+          className="relative w-full max-w-4xl bg-[#0b0d12] border border-[#eceff3]/15 overflow-hidden shadow-[0_32px_80px_rgba(0,0,0,0.85)] flex flex-col"
         >
           <CrosshairReticles active />
 
@@ -83,25 +86,29 @@ const TrailerModal = ({ isOpen, onClose, trailerUrl, title }) => {
 
             <div className="flex items-center gap-2 shrink-0">
               {hasTrailer && watchUrl && (
+                <MagneticButton className="rounded-full" strength={4}>
+                  <button
+                    type="button"
+                    onClick={handleOpenDirectWatch}
+                    className="cyber-pill-cta flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium"
+                    title="Open direct video on YouTube"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>YouTube</span>
+                  </button>
+                </MagneticButton>
+              )}
+              <MagneticButton className="rounded-full" strength={4}>
                 <button
                   type="button"
-                  onClick={handleOpenDirectWatch}
-                  className="cyber-pill-cta flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium"
-                  title="Open direct video on YouTube"
+                  onClick={onClose}
+                  className="p-2 rounded-full text-[#eceff3]/60 hover:text-[#eceff3] hover:bg-[#eceff3]/10 transition-colors"
+                  title="Close modal"
+                  aria-label="Close trailer modal"
                 >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>YouTube</span>
+                  <X className="w-4 h-4" />
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-2 rounded-full text-[#eceff3]/60 hover:text-[#eceff3] hover:bg-[#eceff3]/10 transition-colors"
-                title="Close modal"
-                aria-label="Close trailer modal"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              </MagneticButton>
             </div>
           </div>
 
@@ -138,14 +145,16 @@ const TrailerModal = ({ isOpen, onClose, trailerUrl, title }) => {
                     YouTube restricts inline playback for this official trailer. You can watch it directly on YouTube.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleOpenDirectWatch}
-                  className="px-6 py-2.5 rounded-full bg-[#f0f0eb] hover:bg-[#86bece] text-[#060709] font-display font-bold text-xs flex items-center gap-2 transition-colors"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  <span>Watch on YouTube</span>
-                </button>
+                <MagneticButton className="rounded-full" strength={5}>
+                  <button
+                    type="button"
+                    onClick={handleOpenDirectWatch}
+                    className="px-6 py-2.5 rounded-full bg-[#f0f0eb] hover:bg-[#86bece] text-[#060709] font-display font-bold text-xs flex items-center gap-2 transition-colors"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    <span>Watch on YouTube</span>
+                  </button>
+                </MagneticButton>
               </div>
             ) : (
               <div className="flex flex-col items-center justify-center text-center p-6 space-y-4 max-w-md">
@@ -160,13 +169,15 @@ const TrailerModal = ({ isOpen, onClose, trailerUrl, title }) => {
                     An official trailer or teaser is currently not listed for this title on TMDB.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="cyber-pill-cta px-5 py-2 rounded-full text-xs font-medium"
-                >
-                  Close
-                </button>
+                <MagneticButton className="rounded-full" strength={4}>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="cyber-pill-cta px-5 py-2 rounded-full text-xs font-medium"
+                  >
+                    Close
+                  </button>
+                </MagneticButton>
               </div>
             )}
           </div>

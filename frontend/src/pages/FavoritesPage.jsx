@@ -7,9 +7,12 @@ import SkeletonCard from '../components/SkeletonCard';
 import MovieDetailsModal from '../components/MovieDetailsModal';
 import TrailerModal from '../components/TrailerModal';
 import { useToast } from '../context/ToastContext';
-import ScrambleText from '../components/motion/ScrambleText';
-import CrosshairReticles from '../components/motion/CrosshairReticles';
-import { CYBER_EASE } from '../components/motion/constants';
+import {
+  ScrambleText,
+  Tilt3DCard,
+  CYBER_EASE,
+  MOTION_3D,
+} from '../components/motion';
 
 const FavoritesPage = () => {
   const { addToast } = useToast();
@@ -74,9 +77,9 @@ const FavoritesPage = () => {
           </p>
         </div>
 
-        {/* Search Input */}
-        <div className="relative w-full md:w-80">
-          <Search className="w-3.5 h-3.5 text-[#86bece] absolute left-4 top-1/2 -translate-y-1/2" />
+        {/* Search Input with rim light */}
+        <div className="rim-light-frame relative w-full md:w-80 rounded-full">
+          <Search className="w-3.5 h-3.5 text-[#86bece] absolute left-4 top-1/2 -translate-y-1/2 z-10" />
           <input
             type="text"
             value={searchQuery}
@@ -99,35 +102,49 @@ const FavoritesPage = () => {
       {/* Empty State */}
       {!loading && favorites.length === 0 && (
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 20, rotateX: -10 }}
+          whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.45, ease: CYBER_EASE }}
-          className="relative text-center py-20 px-6 glass-panel max-w-md mx-auto space-y-4"
+          transition={{ duration: 0.48, ease: CYBER_EASE }}
+          style={{ transformPerspective: 1000 }}
+          className="max-w-md mx-auto"
         >
-          <CrosshairReticles active />
-          <div className="w-14 h-14 border border-[#eceff3]/15 text-[#86bece] flex items-center justify-center mx-auto">
-            <Film className="w-6 h-6" />
-          </div>
-          <h3 className="font-display text-xl font-bold text-[#eceff3]">
-            No Favorites Saved Yet
-          </h3>
-          <p className="text-xs text-[#eceff3]/55 leading-relaxed">
-            Click the heart icon on any movie recommendation card to save it to your personal watchlist.
-          </p>
+          <Tilt3DCard
+            maxTilt={MOTION_3D.subtleMaxTilt}
+            innerClassName="text-center py-20 px-6 glass-panel space-y-4"
+          >
+            <div
+              style={{ transform: 'translateZ(26px)' }}
+              className="w-14 h-14 border border-[#eceff3]/15 text-[#86bece] flex items-center justify-center mx-auto"
+            >
+              <Film className="w-6 h-6" />
+            </div>
+            <h3
+              style={{ transform: 'translateZ(22px)' }}
+              className="font-display text-xl font-bold text-[#eceff3]"
+            >
+              No Favorites Saved Yet
+            </h3>
+            <p
+              style={{ transform: 'translateZ(16px)' }}
+              className="text-xs text-[#eceff3]/55 leading-relaxed"
+            >
+              Click the heart icon on any movie recommendation card to save it to your personal watchlist.
+            </p>
+          </Tilt3DCard>
         </motion.div>
       )}
 
-      {/* Favorites Grid */}
+      {/* Favorites Grid with Staggered 3D Cascade Reveal */}
       {!loading && favorites.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 perspective-1200">
           {filtered.map((fav, idx) => (
             <motion.div
               key={fav.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 24, rotateY: -12 }}
+              whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
               viewport={{ once: true, amount: 0.1 }}
-              transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.24), ease: CYBER_EASE }}
+              transition={{ duration: 0.5, delay: Math.min(idx * 0.05, 0.25), ease: CYBER_EASE }}
               className="flex flex-col h-full"
             >
               <MovieCard

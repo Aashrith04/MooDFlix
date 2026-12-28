@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { Star, Play, Heart, Sparkles, Clock, Calendar, Info, Eye, EyeOff, Globe, Tv } from 'lucide-react';
 import TrailerModal from './TrailerModal';
-import CrosshairReticles from './motion/CrosshairReticles';
-import { CYBER_EASE } from './motion/constants';
+import { Tilt3DCard, MagneticButton, MOTION_3D } from './motion';
 
 const MovieCard = ({
   movie,
@@ -46,9 +44,8 @@ const MovieCard = ({
 
   return (
     <>
-      <motion.div
-        whileHover={{ y: -5 }}
-        transition={{ duration: 0.35, ease: CYBER_EASE }}
+      <Tilt3DCard
+        maxTilt={MOTION_3D.cardMaxTilt}
         onClick={handleCardClick}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -59,13 +56,9 @@ const MovieCard = ({
         tabIndex={0}
         role="button"
         aria-label={`View details for ${movie.title}`}
-        className="group relative bg-[#0b0d12]/90 border border-[#eceff3]/12 hover:border-[#86bece]/55 hover:shadow-glow-cyan transition-colors duration-300 flex flex-col h-full cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#86bece]"
+        className="h-full cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#86bece]"
+        innerClassName="group bg-[#0b0d12]/92 border border-[#eceff3]/12 hover:border-[#86bece]/55 hover:shadow-[0_24px_48px_rgba(0,0,0,0.6),0_0_28px_rgba(134,190,206,0.18)] transition-colors duration-300 flex flex-col h-full"
       >
-        {/* Corner Reticles visible on hover */}
-        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-          <CrosshairReticles size="xs" active />
-        </div>
-
         {/* Poster Image Container */}
         <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#060709]">
           <img
@@ -78,97 +71,115 @@ const MovieCard = ({
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           />
 
-          {/* Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12] via-[#060709]/25 to-transparent opacity-90" />
+          {/* Diagonal Glass Sheen Streak on Hover */}
+          <div aria-hidden="true" className="poster-sheen z-[5]" />
 
-          {/* Top Floating Actions & Badges */}
-          <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
-            <div className="flex items-center gap-1.5">
-              <div className="flex items-center gap-1 px-2 py-1 bg-[#060709]/85 backdrop-blur-md border border-amber-400/35 text-amber-300 font-mono text-[11px] font-medium">
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12] via-[#060709]/25 to-transparent opacity-90 z-[4]" />
+
+          {/* Top Floating Actions & Badges (raised 3D plane) */}
+          <div
+            style={{ transform: 'translateZ(26px)' }}
+            className="absolute top-3 left-3 right-3 flex items-center justify-between z-10"
+          >
+            <div className="flex items-center gap-1.5 drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]">
+              <div className="flex items-center gap-1 px-2 py-1 bg-[#060709]/88 backdrop-blur-md border border-amber-400/35 text-amber-300 font-mono text-[11px] font-medium">
                 <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                 <span>{movie.imdb_rating ? movie.imdb_rating.toFixed(1) : '7.5'}</span>
               </div>
-              <div className="hidden sm:flex items-center px-2 py-1 bg-[#060709]/85 backdrop-blur-md border border-[#86bece]/35 text-[#86bece] font-mono text-[10px]">
+              <div className="hidden sm:flex items-center px-2 py-1 bg-[#060709]/88 backdrop-blur-md border border-[#86bece]/35 text-[#86bece] font-mono text-[10px]">
                 {ottScore} OTT
               </div>
             </div>
 
-            {/* Quick Actions */}
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleFavorite && onToggleFavorite(movie.id);
-                }}
-                className={`p-2 rounded-full backdrop-blur-md border transition-colors duration-200 ${
-                  isFavorite
-                    ? 'bg-[#E50914] border-[#E50914] text-white'
-                    : 'bg-[#060709]/70 border-[#eceff3]/20 text-[#eceff3]/80 hover:text-white hover:border-[#E50914]'
-                }`}
-                title={isFavorite ? 'Remove Favorite' : 'Save Favorite'}
-                aria-label={isFavorite ? 'Remove Favorite' : 'Save Favorite'}
-              >
-                <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-white' : ''}`} />
-              </button>
-
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onToggleWatched && onToggleWatched(movie.id);
-                }}
-                className={`p-2 rounded-full backdrop-blur-md border transition-colors duration-200 ${
-                  isWatched
-                    ? 'bg-[#86bece] border-[#86bece] text-[#060709]'
-                    : 'bg-[#060709]/70 border-[#eceff3]/20 text-[#eceff3]/80 hover:border-[#86bece] hover:text-[#86bece]'
-                }`}
-                title={isWatched ? 'Mark Unwatched' : 'Mark Already Watched'}
-                aria-label={isWatched ? 'Mark Unwatched' : 'Mark Already Watched'}
-              >
-                <Eye className="w-3.5 h-3.5" />
-              </button>
-
-              {onHideMovie && (
+            {/* Quick Magnetic Actions */}
+            <div className="flex items-center gap-1.5 drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]">
+              <MagneticButton strength={4} sheen={false} className="rounded-full">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onHideMovie(movie.id);
+                    onToggleFavorite?.(movie.id);
                   }}
-                  className="p-2 rounded-full bg-[#060709]/70 border border-[#eceff3]/20 text-[#eceff3]/60 hover:text-rose-400 hover:border-rose-400/60 backdrop-blur-md transition-colors duration-200"
-                  title="Hide Recommendation"
-                  aria-label="Hide Recommendation"
+                  className={`p-2 rounded-full backdrop-blur-md border transition-colors duration-200 ${
+                    isFavorite
+                      ? 'bg-[#E50914] border-[#E50914] text-white shadow-[0_0_16px_rgba(229,9,20,0.5)]'
+                      : 'bg-[#060709]/75 border-[#eceff3]/20 text-[#eceff3]/80 hover:text-white hover:border-[#E50914]'
+                  }`}
+                  title={isFavorite ? 'Remove Favorite' : 'Save Favorite'}
+                  aria-label={isFavorite ? 'Remove Favorite' : 'Save Favorite'}
                 >
-                  <EyeOff className="w-3.5 h-3.5" />
+                  <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-white' : ''}`} />
                 </button>
+              </MagneticButton>
+
+              <MagneticButton strength={4} sheen={false} className="rounded-full">
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onToggleWatched?.(movie.id);
+                  }}
+                  className={`p-2 rounded-full backdrop-blur-md border transition-colors duration-200 ${
+                    isWatched
+                      ? 'bg-[#86bece] border-[#86bece] text-[#060709] shadow-glow-cyan-sm'
+                      : 'bg-[#060709]/75 border-[#eceff3]/20 text-[#eceff3]/80 hover:border-[#86bece] hover:text-[#86bece]'
+                  }`}
+                  title={isWatched ? 'Mark Unwatched' : 'Mark Already Watched'}
+                  aria-label={isWatched ? 'Mark Unwatched' : 'Mark Already Watched'}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                </button>
+              </MagneticButton>
+
+              {onHideMovie && (
+                <MagneticButton strength={4} sheen={false} className="rounded-full">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onHideMovie(movie.id);
+                    }}
+                    className="p-2 rounded-full bg-[#060709]/75 border border-[#eceff3]/20 text-[#eceff3]/60 hover:text-rose-400 hover:border-rose-400/60 backdrop-blur-md transition-colors duration-200"
+                    title="Hide Recommendation"
+                    aria-label="Hide Recommendation"
+                  >
+                    <EyeOff className="w-3.5 h-3.5" />
+                  </button>
+                </MagneticButton>
               )}
             </div>
           </div>
 
-          {/* Match % & Language Telemetry */}
-          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between z-10 font-mono text-[10px] uppercase tracking-[0.12em]">
+          {/* Match % & Language Telemetry (raised 3D plane) */}
+          <div
+            style={{ transform: 'translateZ(28px)' }}
+            className="absolute bottom-3 left-3 right-3 flex items-center justify-between z-10 font-mono text-[10px] uppercase tracking-[0.12em] drop-shadow-[0_6px_14px_rgba(0,0,0,0.75)]"
+          >
             {movie.similarity_score ? (
               <div className="px-2.5 py-1 bg-[#f0f0eb] text-[#060709] font-medium flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
                 <span>{Math.round(movie.similarity_score * 100)}% Match</span>
               </div>
             ) : (
-              <div className="px-2 py-1 bg-[#060709]/85 border border-[#eceff3]/15 text-[#eceff3]/75 flex items-center gap-1">
+              <div className="px-2 py-1 bg-[#060709]/88 border border-[#eceff3]/15 text-[#eceff3]/75 flex items-center gap-1">
                 <Info className="w-3 h-3 text-[#86bece]" />
                 <span>Details</span>
               </div>
             )}
 
-            <div className="px-2 py-1 bg-[#060709]/85 border border-[#eceff3]/15 text-[#eceff3]/85 flex items-center gap-1">
+            <div className="px-2 py-1 bg-[#060709]/88 border border-[#eceff3]/15 text-[#eceff3]/85 flex items-center gap-1">
               <Globe className="w-3 h-3 text-[#86bece]" />
               <span>{langName}</span>
             </div>
           </div>
         </div>
 
-        {/* Card Body */}
-        <div className="p-5 flex flex-col flex-1 gap-3.5">
+        {/* Card Body (raised 3D plane for crisp parallax separation) */}
+        <div
+          style={{ transform: 'translateZ(24px)' }}
+          className="p-5 flex flex-col flex-1 gap-3.5"
+        >
           <div>
             <h3 className="font-display text-lg font-bold text-[#eceff3] group-hover:text-[#86bece] transition-colors line-clamp-1">
               {movie.title}
@@ -203,7 +214,7 @@ const MovieCard = ({
               {genres.slice(0, 3).map((genre, idx) => (
                 <span
                   key={idx}
-                  className="px-2 py-0.5 bg-[#060709] text-[#eceff3]/65 font-mono text-[10px] border border-[#eceff3]/12"
+                  className="px-2 py-0.5 bg-[#060709] text-[#eceff3]/68 font-mono text-[10px] border border-[#eceff3]/12 group-hover:border-[#86bece]/30 transition-colors"
                 >
                   {genre}
                 </span>
@@ -223,17 +234,19 @@ const MovieCard = ({
           </p>
 
           <div className="mt-auto pt-3 border-t border-[#eceff3]/10">
-            <button
-              type="button"
-              onClick={handleTrailerClick}
-              className="cyber-pill-cta w-full py-2.5 px-4 rounded-full text-xs font-medium flex items-center justify-center gap-2"
-            >
-              <Play className="w-3.5 h-3.5 fill-current" />
-              <span>Watch Trailer</span>
-            </button>
+            <MagneticButton className="w-full rounded-full" strength={4}>
+              <button
+                type="button"
+                onClick={handleTrailerClick}
+                className="cyber-pill-cta w-full py-2.5 px-4 rounded-full text-xs font-medium flex items-center justify-center gap-2"
+              >
+                <Play className="w-3.5 h-3.5 fill-current" />
+                <span>Watch Trailer</span>
+              </button>
+            </MagneticButton>
           </div>
         </div>
-      </motion.div>
+      </Tilt3DCard>
 
       <TrailerModal
         isOpen={showTrailer}

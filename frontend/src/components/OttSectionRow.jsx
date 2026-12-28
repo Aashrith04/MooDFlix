@@ -1,7 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
+import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import MovieCard from './MovieCard';
-import ScrambleText from './motion/ScrambleText';
+import { ScrambleText, MagneticButton, CYBER_EASE } from './motion';
 
 const OttSectionRow = ({
   indexLabel,
@@ -115,42 +116,49 @@ const OttSectionRow = ({
           )}
         </div>
 
-        {/* Scroll Controls */}
+        {/* Magnetic Scroll Controls */}
         <div className="hidden sm:flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleScroll('left')}
-            disabled={!canScrollLeft}
-            className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors duration-200 ${
-              canScrollLeft
-                ? 'border-[#eceff3]/20 text-[#eceff3] hover:border-[#86bece] hover:text-[#86bece]'
-                : 'border-[#eceff3]/[0.08] text-[#eceff3]/25 cursor-not-allowed'
-            }`}
-            aria-label="Scroll left"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleScroll('right')}
-            disabled={!canScrollRight}
-            className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors duration-200 ${
-              canScrollRight
-                ? 'border-[#eceff3]/20 text-[#eceff3] hover:border-[#86bece] hover:text-[#86bece]'
-                : 'border-[#eceff3]/[0.08] text-[#eceff3]/25 cursor-not-allowed'
-            }`}
-            aria-label="Scroll right"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+          <MagneticButton disabled={!canScrollLeft} strength={4} className="rounded-full">
+            <button
+              type="button"
+              onClick={() => handleScroll('left')}
+              disabled={!canScrollLeft}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors duration-200 ${
+                canScrollLeft
+                  ? 'border-[#eceff3]/22 text-[#eceff3] hover:border-[#86bece] hover:text-[#86bece]'
+                  : 'border-[#eceff3]/[0.08] text-[#eceff3]/25 cursor-not-allowed'
+              }`}
+              aria-label="Scroll left"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+          </MagneticButton>
+          <MagneticButton disabled={!canScrollRight} strength={4} className="rounded-full">
+            <button
+              type="button"
+              onClick={() => handleScroll('right')}
+              disabled={!canScrollRight}
+              className={`w-9 h-9 rounded-full border flex items-center justify-center transition-colors duration-200 ${
+                canScrollRight
+                  ? 'border-[#eceff3]/22 text-[#eceff3] hover:border-[#86bece] hover:text-[#86bece]'
+                  : 'border-[#eceff3]/[0.08] text-[#eceff3]/25 cursor-not-allowed'
+              }`}
+              aria-label="Scroll right"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </MagneticButton>
         </div>
       </div>
 
-      {/* Row Container */}
+      {/* Row Container with Scroll-Linked Edge Fade Masks */}
       <div className="relative">
-        {canScrollLeft && (
-          <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-[#060709] via-[#060709]/70 to-transparent z-10 pointer-events-none" />
-        )}
+        <div
+          aria-hidden="true"
+          className={`absolute left-0 top-0 bottom-0 w-16 bg-gradient-to-r from-[#060709] via-[#060709]/80 to-transparent z-10 pointer-events-none transition-opacity duration-300 ${
+            canScrollLeft ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
 
         <div
           ref={rowRef}
@@ -159,13 +167,21 @@ const OttSectionRow = ({
           onMouseLeave={handleMouseLeaveOrUp}
           onMouseUp={handleMouseLeaveOrUp}
           onMouseMove={handleMouseMove}
-          className={`flex gap-5 overflow-x-auto scrollbar-none py-3 px-1 scroll-smooth select-none ${
+          className={`flex gap-5 overflow-x-auto scrollbar-none py-4 px-1 scroll-smooth select-none perspective-1200 ${
             isMouseDown ? 'cursor-grabbing' : 'cursor-grab'
           }`}
         >
-          {deduplicatedMovies.map((movie) => (
-            <div
+          {deduplicatedMovies.map((movie, idx) => (
+            <motion.div
               key={`${movie.id}-${movie.tmdb_id || movie.title}`}
+              initial={{ opacity: 0, y: 22, rotateY: -12 }}
+              whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{
+                duration: 0.5,
+                delay: Math.min(idx * 0.05, 0.3),
+                ease: CYBER_EASE,
+              }}
               className="w-72 sm:w-80 shrink-0 flex flex-col"
             >
               <MovieCard
@@ -177,13 +193,16 @@ const OttSectionRow = ({
                 onHideMovie={onHideMovie}
                 onSelectMovie={onSelectMovie}
               />
-            </div>
+            </motion.div>
           ))}
         </div>
 
-        {canScrollRight && (
-          <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[#060709] via-[#060709]/70 to-transparent z-10 pointer-events-none" />
-        )}
+        <div
+          aria-hidden="true"
+          className={`absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-l from-[#060709] via-[#060709]/80 to-transparent z-10 pointer-events-none transition-opacity duration-300 ${
+            canScrollRight ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
       </div>
     </section>
   );

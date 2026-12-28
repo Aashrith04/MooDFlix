@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { RefreshCw, AlertCircle, ArrowLeft, Globe, Film } from 'lucide-react';
 import {
   getRecommendations, getFavorites, addFavorite, removeFavorite,
-  getWatched, addWatched, removeWatched, addHidden
+  getWatched, addWatched, removeWatched, addHidden,
 } from '../services/api';
 import OttSectionRow from '../components/OttSectionRow';
 import SkeletonSectionRow from '../components/SkeletonSectionRow';
@@ -13,9 +13,13 @@ import ExplainableAI from '../components/ExplainableAI';
 import MovieDetailsModal from '../components/MovieDetailsModal';
 import TrailerModal from '../components/TrailerModal';
 import { useToast } from '../context/ToastContext';
-import ScrambleText from '../components/motion/ScrambleText';
-import CrosshairReticles from '../components/motion/CrosshairReticles';
-import { CYBER_EASE } from '../components/motion/constants';
+import {
+  ScrambleText,
+  CrosshairReticles,
+  KineticOptionPill,
+  MagneticButton,
+  CYBER_EASE,
+} from '../components/motion';
 
 const MODES = [
   { id: 'Match My Mood', index: '01', label: 'Match My Mood' },
@@ -52,7 +56,6 @@ const RecommendationsPage = () => {
   const [favoriteIds, setFavoriteIds] = useState(new Set());
   const [watchedIds, setWatchedIds] = useState(new Set());
 
-  // Modal states
   const [selectedMovieForDetails, setSelectedMovieForDetails] = useState(null);
   const [selectedMovieForTrailer, setSelectedMovieForTrailer] = useState(null);
 
@@ -174,7 +177,6 @@ const RecommendationsPage = () => {
     }
   };
 
-  // Client-side movie filtering for Genre, Era, Min Rating
   const filterMovieList = (movies = []) => {
     return movies.filter((m) => {
       if (minRating > 0 && (m.imdb_rating || 0) < minRating) return false;
@@ -199,14 +201,16 @@ const RecommendationsPage = () => {
     <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
       {/* Top Bar */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#eceff3]/12 pb-5">
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          className="cyber-pill-cta inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium"
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span>Back to Prompt</span>
-        </button>
+        <MagneticButton className="rounded-full" strength={5}>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="cyber-pill-cta inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Prompt</span>
+          </button>
+        </MagneticButton>
 
         <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#86bece]">
           02 / Multilingual Recommendation Engine
@@ -216,10 +220,11 @@ const RecommendationsPage = () => {
       {/* Emotion Dashboard Banner */}
       {data && !loading && (
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: CYBER_EASE }}
-          className="relative glass-panel p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+          initial={{ opacity: 0, y: 18, rotateX: -6 }}
+          animate={{ opacity: 1, y: 0, rotateX: 0 }}
+          transition={{ duration: 0.48, ease: CYBER_EASE }}
+          style={{ transformPerspective: 1000 }}
+          className="rim-light-frame relative glass-panel p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
         >
           <CrosshairReticles active />
 
@@ -266,14 +271,16 @@ const RecommendationsPage = () => {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => fetchRecommendationsList()}
-            className="cyber-pill-cta px-5 py-2.5 rounded-full text-xs font-medium flex items-center gap-2 shrink-0"
-          >
-            <RefreshCw className="w-3.5 h-3.5" />
-            <span>Re-analyze</span>
-          </button>
+          <MagneticButton className="rounded-full shrink-0" strength={5}>
+            <button
+              type="button"
+              onClick={() => fetchRecommendationsList()}
+              className="cyber-pill-cta px-5 py-2.5 rounded-full text-xs font-medium flex items-center gap-2"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Re-analyze</span>
+            </button>
+          </MagneticButton>
         </motion.div>
       )}
 
@@ -301,83 +308,66 @@ const RecommendationsPage = () => {
         }}
       />
 
-      {/* Sliding Pill Switchers: Recommendation Strategy Mode & Media Format */}
+      {/* Sliding 3D Pill Switchers: Recommendation Strategy Mode & Media Format */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        {/* Strategy Mode Sliding Solid #f0f0eb Pills */}
         <div className="space-y-3">
           <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#eceff3]/50">
             Recommendation Strategy Mode
           </div>
-          <div className="flex flex-wrap gap-1.5 p-1.5 border border-[#eceff3]/12 bg-[#0b0d12]/80 rounded-full w-fit max-w-full">
+          <div className="flex flex-wrap gap-1.5 p-1.5 border border-[#eceff3]/12 bg-[#0b0d12]/80 rounded-full w-fit max-w-full perspective-1000">
             {MODES.map((mode) => {
               const isActive = currentMode === mode.id;
               return (
-                <button
+                <KineticOptionPill
                   key={mode.id}
-                  type="button"
+                  active={isActive}
+                  layoutId="rec-mode-pill"
                   onClick={() => setCurrentMode(mode.id)}
-                  className={`relative px-4 py-2 rounded-full text-xs font-medium transition-colors duration-200 ${
+                  className={`px-4 py-2 rounded-full text-xs font-medium transition-colors duration-200 ${
                     isActive
                       ? 'text-[#060709]'
-                      : 'text-[#eceff3]/65 hover:text-[#eceff3]'
+                      : 'text-[#eceff3]/68 hover:text-[#eceff3]'
                   }`}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="rec-mode-pill"
-                      transition={{ duration: 0.35, ease: CYBER_EASE }}
-                      className="absolute inset-0 rounded-full bg-[#f0f0eb]"
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
-                    <span className={`font-mono text-[9px] ${isActive ? 'text-[#060709]/60' : 'text-[#86bece]'}`}>
-                      {mode.index}
-                    </span>
-                    <span>{mode.label}</span>
+                  <span className={`font-mono text-[9px] ${isActive ? 'text-[#060709]/60' : 'text-[#86bece]'}`}>
+                    {mode.index}
                   </span>
-                </button>
+                  <span className="whitespace-nowrap">{mode.label}</span>
+                </KineticOptionPill>
               );
             })}
           </div>
         </div>
 
-        {/* Media Type Sliding Solid #f0f0eb Pills */}
         <div className="space-y-3">
           <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#eceff3]/50">
             Media Format Filter
           </div>
-          <div className="flex flex-wrap gap-1.5 p-1.5 border border-[#eceff3]/12 bg-[#0b0d12]/80 rounded-full w-fit max-w-full">
+          <div className="flex flex-wrap gap-1.5 p-1.5 border border-[#eceff3]/12 bg-[#0b0d12]/80 rounded-full w-fit max-w-full perspective-1000">
             {MEDIA_TYPES.map((type) => {
               const isActive = selectedType === type;
               return (
-                <button
+                <KineticOptionPill
                   key={type}
-                  type="button"
+                  active={isActive}
+                  layoutId="rec-type-pill"
                   onClick={() => setSelectedType(type)}
-                  className={`relative px-3.5 py-2 rounded-full text-xs font-medium transition-colors duration-200 ${
+                  className={`px-3.5 py-2 rounded-full text-xs font-medium transition-colors duration-200 whitespace-nowrap ${
                     isActive
                       ? 'text-[#060709]'
-                      : 'text-[#eceff3]/65 hover:text-[#eceff3]'
+                      : 'text-[#eceff3]/68 hover:text-[#eceff3]'
                   }`}
                 >
-                  {isActive && (
-                    <motion.span
-                      layoutId="rec-type-pill"
-                      transition={{ duration: 0.35, ease: CYBER_EASE }}
-                      className="absolute inset-0 rounded-full bg-[#f0f0eb]"
-                    />
-                  )}
-                  <span className="relative z-10 whitespace-nowrap">{type}</span>
-                </button>
+                  {type}
+                </KineticOptionPill>
               );
             })}
           </div>
         </div>
       </div>
 
-      {/* Movie Recommendations — Horizontally Scrollable OTT rows */}
+      {/* Movie Recommendations */}
       <div className="space-y-6 pt-2">
-        {/* Loading Skeletons */}
         {loading && (
           <div className="space-y-8">
             <SkeletonSectionRow />
@@ -385,7 +375,6 @@ const RecommendationsPage = () => {
           </div>
         )}
 
-        {/* Error State */}
         {error && !loading && (
           <div className="relative p-10 border border-rose-500/30 bg-[#0b0d12] text-center space-y-4 max-w-xl mx-auto my-12">
             <CrosshairReticles />
@@ -396,13 +385,15 @@ const RecommendationsPage = () => {
               className="font-display text-xl font-bold text-[#eceff3]"
             />
             <p className="text-sm text-[#eceff3]/60 leading-relaxed">{error}</p>
-            <button
-              type="button"
-              onClick={() => fetchRecommendationsList()}
-              className="cyber-pill-cta px-6 py-2.5 rounded-full text-xs font-medium"
-            >
-              Retry Request
-            </button>
+            <MagneticButton className="rounded-full" strength={4}>
+              <button
+                type="button"
+                onClick={() => fetchRecommendationsList()}
+                className="cyber-pill-cta px-6 py-2.5 rounded-full text-xs font-medium"
+              >
+                Retry Request
+              </button>
+            </MagneticButton>
           </div>
         )}
 
@@ -452,20 +443,22 @@ const RecommendationsPage = () => {
                 <p className="text-xs text-[#eceff3]/55">
                   Try adjusting or resetting your filter criteria to view recommendations.
                 </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedLanguage('Any Language');
-                    setSelectedPlatform('Any Platform');
-                    setSelectedType('All Types');
-                    setSelectedGenre('All Genres');
-                    setSelectedEra('All Eras');
-                    setMinRating(0);
-                  }}
-                  className="cyber-pill-cta px-5 py-2 rounded-full text-xs font-medium"
-                >
-                  Reset All Filters
-                </button>
+                <MagneticButton className="rounded-full" strength={4}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedLanguage('Any Language');
+                      setSelectedPlatform('Any Platform');
+                      setSelectedType('All Types');
+                      setSelectedGenre('All Genres');
+                      setSelectedEra('All Eras');
+                      setMinRating(0);
+                    }}
+                    className="cyber-pill-cta px-5 py-2 rounded-full text-xs font-medium"
+                  >
+                    Reset All Filters
+                  </button>
+                </MagneticButton>
               </div>
             );
           }
@@ -488,7 +481,7 @@ const RecommendationsPage = () => {
         })()}
       </div>
 
-      {/* EXPLAINABLE AI RADIAL NODE GRAPH */}
+      {/* EXPLAINABLE AI 3D RADIAL NODE GRAPH */}
       {!loading && data && (
         <ExplainableAI
           detectedEmotion={data.detected_emotion}

@@ -1,9 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Search, X, ArrowUpRight, Menu } from 'lucide-react';
-import { useCurtainNavigate } from './motion/curtainContext';
-import { CYBER_EASE } from './motion/constants';
+import {
+  useCurtainNavigate,
+  MagneticButton,
+  CYBER_EASE,
+} from './motion';
 
 const NAV_LINKS = [
   { path: '/', label: 'Discover', index: '01', curtain: 'DISCOVER' },
@@ -16,6 +19,8 @@ const NAV_LINKS = [
 const Navbar = () => {
   const location = useLocation();
   const { navigateWithCurtain } = useCurtainNavigate();
+  const prefersReducedMotion = useReducedMotion();
+
   const [scrolled, setScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -58,19 +63,19 @@ const Navbar = () => {
         className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
           scrolled
             ? 'glass-nav py-3'
-            : 'bg-gradient-to-b from-[#060709]/90 via-[#060709]/45 to-transparent py-5 border-b border-transparent'
+            : 'bg-gradient-to-b from-[#060709]/92 via-[#060709]/45 to-transparent py-5 border-b border-transparent'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
-          {/* Brand Logo */}
+          {/* Brand Logo with 3D diamond tilt */}
           <a
             href="/"
             onClick={(e) => handleNavClick(e, '/', 'DISCOVER')}
             className="flex items-center gap-3 group shrink-0 focus:outline-none"
             aria-label="MooDFlix AI Home"
           >
-            <span className="relative w-8 h-8 flex items-center justify-center border border-[#eceff3]/20 group-hover:border-[#86bece] transition-colors duration-300">
-              <span className="w-2 h-2 bg-[#86bece] rotate-45 group-hover:rotate-90 transition-transform duration-500" />
+            <span className="relative w-8 h-8 flex items-center justify-center border border-[#eceff3]/20 group-hover:border-[#86bece] group-hover:shadow-glow-cyan-sm transition-all duration-300">
+              <span className="w-2 h-2 bg-[#86bece] rotate-45 group-hover:rotate-[135deg] group-hover:scale-110 transition-transform duration-500" />
             </span>
             <div className="flex flex-col leading-none">
               <span className="font-display text-lg font-bold tracking-tight text-[#eceff3] flex items-center gap-1.5">
@@ -85,15 +90,22 @@ const Navbar = () => {
             </div>
           </a>
 
-          {/* Desktop Navigation Links with Sliding #86bece Underline */}
-          <div className="hidden lg:flex items-center gap-7">
+          {/* Desktop Navigation Links with 3D Hover Lift & Sliding #86bece Underline */}
+          <div className="hidden lg:flex items-center gap-7 perspective-1000">
             {NAV_LINKS.map((link) => {
               const isActive = location.pathname === link.path;
               return (
-                <a
+                <motion.a
                   key={link.path}
                   href={link.path}
                   onClick={(e) => handleNavClick(e, link.path, link.curtain)}
+                  whileHover={
+                    prefersReducedMotion
+                      ? undefined
+                      : { y: -1.5, rotateX: 10, transition: { duration: 0.2, ease: CYBER_EASE } }
+                  }
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                  style={{ transformPerspective: 500 }}
                   className={`relative py-2 flex items-center gap-1.5 text-xs font-medium tracking-wide transition-colors duration-200 ${
                     isActive
                       ? 'text-[#eceff3]'
@@ -111,23 +123,24 @@ const Navbar = () => {
                       className="absolute left-0 right-0 -bottom-[1px] h-[1.5px] bg-[#86bece] shadow-glow-cyan-sm"
                     />
                   )}
-                </a>
+                </motion.a>
               );
             })}
           </div>
 
-          {/* Right Actions: Quick Search + Inverted Pill CTA */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Right Actions: Quick Search + Magnetic Inverted Pill CTA */}
+          <div className="flex items-center gap-2.5 sm:gap-3 perspective-1000">
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
               <AnimatePresence mode="wait">
                 {isSearchOpen ? (
                   <motion.div
                     key="search-open"
-                    initial={{ opacity: 0, width: 40 }}
-                    animate={{ opacity: 1, width: 220 }}
-                    exit={{ opacity: 0, width: 40 }}
+                    initial={{ opacity: 0, width: 42, rotateX: -12 }}
+                    animate={{ opacity: 1, width: 224, rotateX: 0 }}
+                    exit={{ opacity: 0, width: 42, rotateX: -12 }}
                     transition={{ duration: 0.28, ease: CYBER_EASE }}
-                    className="flex items-center gap-2 bg-[#0b0d12] border border-[#eceff3]/20 focus-within:border-[#86bece] rounded-full px-3.5 py-1.5 overflow-hidden"
+                    style={{ transformOrigin: 'top center', transformPerspective: 700 }}
+                    className="flex items-center gap-2 bg-[#0b0d12] border border-[#86bece]/50 rounded-full px-3.5 py-1.5 overflow-hidden shadow-[0_10px_28px_rgba(0,0,0,0.55),0_0_16px_rgba(134,190,206,0.16)]"
                   >
                     <Search className="w-3.5 h-3.5 text-[#86bece] shrink-0" />
                     <input
@@ -148,62 +161,69 @@ const Navbar = () => {
                     </button>
                   </motion.div>
                 ) : (
-                  <motion.button
-                    key="search-btn"
-                    type="button"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    onClick={() => setIsSearchOpen(true)}
-                    className="w-9 h-9 rounded-full border border-[#eceff3]/15 text-[#eceff3]/70 hover:text-[#86bece] hover:border-[#86bece]/60 flex items-center justify-center transition-colors duration-300"
-                    title="Search mood or movie"
-                    aria-label="Open search input"
-                  >
-                    <Search className="w-3.5 h-3.5" />
-                  </motion.button>
+                  <MagneticButton key="search-btn" className="rounded-full" strength={5}>
+                    <button
+                      type="button"
+                      onClick={() => setIsSearchOpen(true)}
+                      className="w-9 h-9 rounded-full border border-[#eceff3]/15 text-[#eceff3]/75 hover:text-[#86bece] hover:border-[#86bece]/60 flex items-center justify-center transition-colors duration-300"
+                      title="Search mood or movie"
+                      aria-label="Open search input"
+                    >
+                      <Search className="w-3.5 h-3.5" />
+                    </button>
+                  </MagneticButton>
                 )}
               </AnimatePresence>
             </form>
 
-            {/* Primary Inverted Pill CTA */}
-            <a
-              href="/recommendations"
-              onClick={(e) => handleNavClick(e, '/recommendations', 'RECOMMENDATIONS')}
-              className="cyber-pill-cta hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium tracking-wide whitespace-nowrap"
-            >
-              <span>Analyze Mood</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </a>
+            {/* Primary Magnetic Inverted Pill CTA */}
+            <MagneticButton className="hidden sm:inline-flex rounded-full" strength={5}>
+              <a
+                href="/recommendations"
+                onClick={(e) => handleNavClick(e, '/recommendations', 'RECOMMENDATIONS')}
+                className="cyber-pill-cta inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-medium tracking-wide whitespace-nowrap"
+              >
+                <span>Analyze Mood</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+            </MagneticButton>
 
             {/* Mobile Menu Trigger */}
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen((v) => !v)}
-              className="lg:hidden w-9 h-9 rounded-full border border-[#eceff3]/15 text-[#eceff3]/80 hover:border-[#86bece] flex items-center justify-center transition-colors"
-              aria-label="Toggle navigation menu"
-              aria-expanded={isMobileMenuOpen}
-            >
-              {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
+            <MagneticButton className="lg:hidden rounded-full" strength={4}>
+              <button
+                type="button"
+                onClick={() => setIsMobileMenuOpen((v) => !v)}
+                className="w-9 h-9 rounded-full border border-[#eceff3]/15 text-[#eceff3]/80 hover:border-[#86bece] flex items-center justify-center transition-colors"
+                aria-label="Toggle navigation menu"
+                aria-expanded={isMobileMenuOpen}
+              >
+                {isMobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              </button>
+            </MagneticButton>
           </div>
         </div>
       </nav>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer with 3D Swing-Down Entrance */}
       <AnimatePresence>
         {isMobileMenuOpen && (
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.3, ease: CYBER_EASE }}
-            className="fixed inset-x-0 top-[68px] z-30 lg:hidden bg-[#060709]/95 backdrop-blur-xl border-b border-[#eceff3]/12 px-6 py-6 space-y-2"
+            initial={{ opacity: 0, rotateX: -12, y: -10 }}
+            animate={{ opacity: 1, rotateX: 0, y: 0 }}
+            exit={{ opacity: 0, rotateX: -12, y: -10 }}
+            transition={{ duration: 0.32, ease: CYBER_EASE }}
+            style={{ transformOrigin: 'top center', transformPerspective: 900 }}
+            className="fixed inset-x-0 top-[68px] z-30 lg:hidden bg-[#060709]/96 backdrop-blur-xl border-b border-[#eceff3]/12 px-6 py-6 space-y-2 shadow-2xl"
           >
-            {NAV_LINKS.map((link) => {
+            {NAV_LINKS.map((link, idx) => {
               const isActive = location.pathname === link.path;
               return (
-                <a
+                <motion.a
                   key={link.path}
                   href={link.path}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: idx * 0.04, duration: 0.25, ease: CYBER_EASE }}
                   onClick={(e) => handleNavClick(e, link.path, link.curtain)}
                   className={`flex items-center justify-between py-3 border-b border-[#eceff3]/[0.08] font-display text-lg font-medium transition-colors ${
                     isActive ? 'text-[#86bece]' : 'text-[#eceff3]/80'
@@ -214,7 +234,7 @@ const Navbar = () => {
                     <span>{link.label}</span>
                   </span>
                   <ArrowUpRight className="w-4 h-4 opacity-50" />
-                </a>
+                </motion.a>
               );
             })}
 

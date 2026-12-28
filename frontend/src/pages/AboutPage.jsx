@@ -1,9 +1,13 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Cpu, Sparkles, Layers, ShieldCheck, Zap, Code2 } from 'lucide-react';
-import ScrambleText from '../components/motion/ScrambleText';
-import CrosshairReticles from '../components/motion/CrosshairReticles';
-import { CYBER_EASE } from '../components/motion/constants';
+import {
+  ScrambleText,
+  CrosshairReticles,
+  Tilt3DCard,
+  CYBER_EASE,
+  MOTION_3D,
+} from '../components/motion';
 
 const STEPS = [
   {
@@ -42,7 +46,7 @@ const BACKEND_STACK = [
 const FRONTEND_STACK = [
   { name: 'React 19 & Vite', role: 'High-performance SPA renderer' },
   { name: 'Tailwind CSS', role: 'Dark editorial design tokens & hairlines' },
-  { name: 'Framer Motion', role: 'Scroll choreography & layout transitions' },
+  { name: 'Framer Motion', role: '3D transforms, scroll choreography & transitions' },
   { name: 'Lucide React & Axios', role: 'System iconography & HTTP client layer' },
 ];
 
@@ -64,32 +68,49 @@ const AboutPage = () => {
         </p>
       </div>
 
-      {/* Pipeline Steps Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      {/* 3D Tilt Pipeline Steps Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 perspective-1200">
         {STEPS.map((item, idx) => {
           const Icon = item.icon;
           return (
             <motion.div
               key={item.step}
-              initial={{ opacity: 0, y: 22 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 26, rotateX: -18 }}
+              whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
               viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: idx * 0.08, ease: CYBER_EASE }}
-              className="group relative glass-panel p-6 sm:p-7 space-y-5 hover:border-[#86bece]/50 transition-colors duration-300"
+              transition={{ duration: 0.52, delay: idx * 0.08, ease: CYBER_EASE }}
+              className="flex"
             >
-              <CrosshairReticles size="xs" />
-              <div className="flex items-center justify-between">
-                <div className="w-10 h-10 border border-[#eceff3]/15 group-hover:border-[#86bece] text-[#86bece] flex items-center justify-center transition-colors">
-                  <Icon className="w-5 h-5" />
+              <Tilt3DCard
+                maxTilt={MOTION_3D.subtleMaxTilt + 1}
+                reticleSize="xs"
+                className="w-full"
+                innerClassName="group glass-panel p-6 sm:p-7 space-y-5 hover:border-[#86bece]/50 transition-colors duration-300 h-full"
+              >
+                <div
+                  style={{ transform: 'translateZ(26px)' }}
+                  className="flex items-center justify-between"
+                >
+                  <div className="w-10 h-10 border border-[#eceff3]/15 group-hover:border-[#86bece] text-[#86bece] flex items-center justify-center transition-colors">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <span className="font-mono text-xl font-medium text-[#eceff3]/25 group-hover:text-[#86bece] transition-colors">
+                    {item.step}
+                  </span>
                 </div>
-                <span className="font-mono text-xl font-medium text-[#eceff3]/25 group-hover:text-[#86bece] transition-colors">
-                  {item.step}
-                </span>
-              </div>
-              <h3 className="font-display text-lg font-bold text-[#eceff3] leading-snug">
-                {item.title}
-              </h3>
-              <p className="text-xs text-[#eceff3]/58 leading-relaxed">{item.desc}</p>
+                <h3
+                  style={{ transform: 'translateZ(22px)' }}
+                  className="font-display text-lg font-bold text-[#eceff3] leading-snug"
+                >
+                  {item.title}
+                </h3>
+                <p
+                  style={{ transform: 'translateZ(14px)' }}
+                  className="text-xs text-[#eceff3]/58 leading-relaxed"
+                >
+                  {item.desc}
+                </p>
+              </Tilt3DCard>
             </motion.div>
           );
         })}
@@ -97,11 +118,12 @@ const AboutPage = () => {
 
       {/* Tech Stack Matrix */}
       <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        whileInView={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0, y: 24, rotateX: -6 }}
+        whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.55, ease: CYBER_EASE }}
-        className="relative glass-panel p-6 sm:p-10 space-y-8"
+        style={{ transformPerspective: 1200 }}
+        className="rim-light-frame relative glass-panel p-6 sm:p-10 space-y-8"
       >
         <CrosshairReticles active />
 
@@ -124,10 +146,14 @@ const AboutPage = () => {
             </h3>
             <ul className="divide-y divide-[#eceff3]/10 border-t border-b border-[#eceff3]/10">
               {BACKEND_STACK.map((row) => (
-                <li key={row.name} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <motion.li
+                  key={row.name}
+                  whileHover={{ x: 5, transition: { duration: 0.2, ease: CYBER_EASE } }}
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors hover:bg-[#86bece]/[0.04] px-2 -mx-2"
+                >
                   <span className="font-display text-sm font-bold text-[#eceff3]">{row.name}</span>
                   <span className="font-mono text-[10px] text-[#eceff3]/50">{row.role}</span>
-                </li>
+                </motion.li>
               ))}
             </ul>
           </div>
@@ -139,10 +165,14 @@ const AboutPage = () => {
             </h3>
             <ul className="divide-y divide-[#eceff3]/10 border-t border-b border-[#eceff3]/10">
               {FRONTEND_STACK.map((row) => (
-                <li key={row.name} className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                <motion.li
+                  key={row.name}
+                  whileHover={{ x: 5, transition: { duration: 0.2, ease: CYBER_EASE } }}
+                  className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 transition-colors hover:bg-[#86bece]/[0.04] px-2 -mx-2"
+                >
                   <span className="font-display text-sm font-bold text-[#eceff3]">{row.name}</span>
                   <span className="font-mono text-[10px] text-[#eceff3]/50">{row.role}</span>
-                </li>
+                </motion.li>
               ))}
             </ul>
           </div>

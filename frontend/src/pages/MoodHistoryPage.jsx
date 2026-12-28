@@ -3,9 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, ArrowRight, Plus, History } from 'lucide-react';
 import { getMoodHistory, getFavorites, getWatched } from '../services/api';
-import ScrambleText from '../components/motion/ScrambleText';
-import CrosshairReticles from '../components/motion/CrosshairReticles';
-import { CYBER_EASE } from '../components/motion/constants';
+import {
+  ScrambleText,
+  CrosshairReticles,
+  Tilt3DCard,
+  MagneticButton,
+  KineticOptionPill,
+  CYBER_EASE,
+  MOTION_3D,
+} from '../components/motion';
 
 const MoodHistoryPage = () => {
   const navigate = useNavigate();
@@ -83,70 +89,89 @@ const MoodHistoryPage = () => {
         </div>
       </div>
 
-      {/* KPI Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 3D Tilt KPI Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 perspective-1000">
         {kpis.map((item, idx) => (
           <motion.div
             key={item.index}
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 20, rotateX: -20 }}
+            whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.45, delay: idx * 0.06, ease: CYBER_EASE }}
-            className="relative glass-panel p-6 space-y-3"
+            transition={{ duration: 0.48, delay: idx * 0.06, ease: CYBER_EASE }}
           >
-            <CrosshairReticles size="xs" active={idx === 1 && Boolean(latestEntry)} />
-            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#86bece]">
-              {item.index} / {item.label}
-            </div>
-            <div className="font-display text-3xl font-bold text-[#eceff3] tracking-tight truncate">
-              {item.value}
-            </div>
+            <Tilt3DCard
+              maxTilt={MOTION_3D.subtleMaxTilt}
+              reticleSize="xs"
+              innerClassName="glass-panel p-6 space-y-3 h-full"
+            >
+              <div
+                style={{ transform: 'translateZ(18px)' }}
+                className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#86bece]"
+              >
+                {item.index} / {item.label}
+              </div>
+              <div
+                style={{ transform: 'translateZ(26px)' }}
+                className="font-display text-3xl font-bold text-[#eceff3] tracking-tight truncate"
+              >
+                {item.value}
+              </div>
+            </Tilt3DCard>
           </motion.div>
         ))}
       </div>
 
-      {/* Distribution Widgets */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Distribution Widgets with Glowing #86bece Tip Flares */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 perspective-1000">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, ease: CYBER_EASE }}
-          className="relative glass-panel p-6 sm:p-8 space-y-5"
         >
-          <CrosshairReticles size="xs" />
-          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#86bece]">
-            Distribution · Detected Emotions
-          </div>
-
-          {sortedEmotions.length === 0 ? (
-            <p className="text-xs text-[#eceff3]/45">No mood scans recorded yet.</p>
-          ) : (
-            <div className="space-y-4 pt-1">
-              {sortedEmotions.slice(0, 5).map(([emotion, count]) => {
-                const pct = Math.round((count / history.length) * 100);
-                return (
-                  <div key={emotion} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-display font-medium text-[#eceff3]">{emotion}</span>
-                      <span className="font-mono text-[10px] text-[#eceff3]/50">
-                        {count} · {pct}%
-                      </span>
-                    </div>
-                    <div className="w-full h-[3px] bg-[#eceff3]/10 overflow-hidden">
-                      <motion.div
-                        initial={{ scaleX: 0 }}
-                        whileInView={{ scaleX: pct / 100 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.65, ease: CYBER_EASE }}
-                        className="h-full bg-[#86bece] origin-left"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+          <Tilt3DCard
+            maxTilt={MOTION_3D.subtleMaxTilt}
+            reticleSize="xs"
+            innerClassName="glass-panel p-6 sm:p-8 space-y-5 h-full"
+          >
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#86bece]">
+              Distribution · Detected Emotions
             </div>
-          )}
+
+            {sortedEmotions.length === 0 ? (
+              <p className="text-xs text-[#eceff3]/45">No mood scans recorded yet.</p>
+            ) : (
+              <div style={{ transform: 'translateZ(18px)' }} className="space-y-4 pt-1">
+                {sortedEmotions.slice(0, 5).map(([emotion, count]) => {
+                  const pct = Math.round((count / history.length) * 100);
+                  return (
+                    <div key={emotion} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-display font-medium text-[#eceff3]">{emotion}</span>
+                        <span className="font-mono text-[10px] text-[#eceff3]/55">
+                          {count} · {pct}%
+                        </span>
+                      </div>
+                      <div className="w-full h-[3px] bg-[#eceff3]/10 overflow-visible relative">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${pct}%` }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.72, ease: CYBER_EASE }}
+                          className="relative h-full bg-gradient-to-r from-[#86bece]/55 to-[#86bece]"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2 h-2 rounded-full bg-[#eceff3] shadow-[0_0_12px_#86bece,0_0_20px_rgba(134,190,206,0.9)]"
+                          />
+                        </motion.div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </Tilt3DCard>
         </motion.div>
 
         <motion.div
@@ -154,45 +179,54 @@ const MoodHistoryPage = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5, delay: 0.08, ease: CYBER_EASE }}
-          className="relative glass-panel p-6 sm:p-8 space-y-5"
         >
-          <CrosshairReticles size="xs" />
-          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#86bece]">
-            Usage · Strategy Modes
-          </div>
-
-          {sortedModes.length === 0 ? (
-            <p className="text-xs text-[#eceff3]/45">No strategy usage recorded yet.</p>
-          ) : (
-            <div className="space-y-4 pt-1">
-              {sortedModes.map(([mode, count]) => {
-                const pct = Math.round((count / history.length) * 100);
-                return (
-                  <div key={mode} className="space-y-1.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-display font-medium text-[#eceff3]">{mode}</span>
-                      <span className="font-mono text-[10px] text-[#eceff3]/50">
-                        {count} · {pct}%
-                      </span>
-                    </div>
-                    <div className="w-full h-[3px] bg-[#eceff3]/10 overflow-hidden">
-                      <motion.div
-                        initial={{ scaleX: 0 }}
-                        whileInView={{ scaleX: pct / 100 }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 0.65, ease: CYBER_EASE }}
-                        className="h-full bg-[#f0f0eb] origin-left"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+          <Tilt3DCard
+            maxTilt={MOTION_3D.subtleMaxTilt}
+            reticleSize="xs"
+            innerClassName="glass-panel p-6 sm:p-8 space-y-5 h-full"
+          >
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#86bece]">
+              Usage · Strategy Modes
             </div>
-          )}
+
+            {sortedModes.length === 0 ? (
+              <p className="text-xs text-[#eceff3]/45">No strategy usage recorded yet.</p>
+            ) : (
+              <div style={{ transform: 'translateZ(18px)' }} className="space-y-4 pt-1">
+                {sortedModes.map(([mode, count]) => {
+                  const pct = Math.round((count / history.length) * 100);
+                  return (
+                    <div key={mode} className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-display font-medium text-[#eceff3]">{mode}</span>
+                        <span className="font-mono text-[10px] text-[#eceff3]/55">
+                          {count} · {pct}%
+                        </span>
+                      </div>
+                      <div className="w-full h-[3px] bg-[#eceff3]/10 overflow-visible relative">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${pct}%` }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 0.72, ease: CYBER_EASE }}
+                          className="relative h-full bg-gradient-to-r from-[#f0f0eb]/50 to-[#f0f0eb]"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 w-2 h-2 rounded-full bg-[#86bece] shadow-[0_0_12px_rgba(134,190,206,0.95)]"
+                          />
+                        </motion.div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </Tilt3DCard>
         </motion.div>
       </div>
 
-      {/* Vertical #86bece Rail Timeline with Expandable '+' Accordion Rows */}
+      {/* Vertical #86bece Rail Timeline with 3D Tilt Accordion Rows */}
       <div className="space-y-6">
         <div className="flex items-end justify-between border-b border-[#eceff3]/12 pb-3">
           <ScrambleText
@@ -228,10 +262,9 @@ const MoodHistoryPage = () => {
 
         {!loading && history.length > 0 && (
           <div className="relative pl-7 sm:pl-10">
-            {/* Vertical Ice-Cyan Rail */}
             <div className="absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-[#86bece] via-[#86bece]/45 to-[#eceff3]/10" />
 
-            <div className="space-y-4">
+            <div className="space-y-4 perspective-1200">
               {history.map((entry, idx) => {
                 const isExpanded = expandedId === entry.id;
                 const isLatest = idx === 0;
@@ -242,35 +275,35 @@ const MoodHistoryPage = () => {
                   hour: '2-digit',
                   minute: '2-digit',
                 });
-                // Progressive opacity falloff further down the timeline
                 const falloffOpacity = isExpanded
                   ? 1
-                  : Math.max(0.54, 1 - idx * 0.065);
+                  : Math.max(0.56, 1 - idx * 0.065);
 
                 return (
                   <motion.div
                     key={entry.id}
-                    initial={{ opacity: 0, x: -16 }}
-                    whileInView={{ opacity: falloffOpacity, x: 0 }}
+                    initial={{ opacity: 0, x: -16, rotateX: -8 }}
+                    whileInView={{ opacity: falloffOpacity, x: 0, rotateX: 0 }}
                     viewport={{ once: true, amount: 0.15 }}
                     transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.25), ease: CYBER_EASE }}
                     whileHover={{ opacity: 1 }}
                     className="relative group"
                   >
-                    {/* Active / Timeline Node Dot */}
                     <span
-                      className={`absolute -left-[25px] sm:-left-[37px] top-6 w-3 h-3 rounded-full border transition-all duration-300 ${
+                      className={`absolute -left-[25px] sm:-left-[37px] top-6 w-3 h-3 rounded-full border transition-all duration-300 z-10 ${
                         isLatest || isExpanded
                           ? 'bg-[#86bece] border-[#86bece] shadow-glow-cyan-sm scale-110'
                           : 'bg-[#060709] border-[#eceff3]/35 group-hover:border-[#86bece]'
                       }`}
                     />
 
-                    {/* Expandable Hairline Accordion Card */}
-                    <div
-                      className={`relative border bg-[#0b0d12]/80 transition-colors duration-300 ${
+                    <Tilt3DCard
+                      maxTilt={MOTION_3D.subtleMaxTilt - 1}
+                      reticleSize="xs"
+                      glare={false}
+                      innerClassName={`border bg-[#0b0d12]/84 transition-colors duration-300 ${
                         isExpanded
-                          ? 'border-[#86bece]/45'
+                          ? 'border-[#86bece]/50 shadow-[0_14px_34px_rgba(0,0,0,0.5)]'
                           : 'border-[#eceff3]/12 hover:border-[#eceff3]/28'
                       }`}
                     >
@@ -301,10 +334,14 @@ const MoodHistoryPage = () => {
                           </p>
                         </div>
 
-                        {/* Circular '+' Toggle */}
+                        {/* 3D Rotating Circular '+' Toggle */}
                         <motion.span
-                          animate={{ rotate: isExpanded ? 45 : 0 }}
-                          transition={{ duration: 0.28, ease: CYBER_EASE }}
+                          animate={{
+                            rotateZ: isExpanded ? 45 : 0,
+                            rotateY: isExpanded ? 180 : 0,
+                          }}
+                          transition={{ duration: 0.36, ease: CYBER_EASE }}
+                          style={{ transformStyle: 'preserve-3d' }}
                           className={`w-9 h-9 rounded-full border shrink-0 flex items-center justify-center transition-colors duration-300 ${
                             isExpanded
                               ? 'border-[#86bece] bg-[#86bece] text-[#060709]'
@@ -319,10 +356,11 @@ const MoodHistoryPage = () => {
                         {isExpanded && (
                           <motion.div
                             key="accordion-body"
-                            initial={{ opacity: 0, y: -6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -6 }}
+                            initial={{ opacity: 0, rotateX: -8 }}
+                            animate={{ opacity: 1, rotateX: 0 }}
+                            exit={{ opacity: 0, rotateX: -8 }}
                             transition={{ duration: 0.25, ease: CYBER_EASE }}
+                            style={{ transformOrigin: 'top center' }}
                             className="border-t border-[#eceff3]/10 px-5 sm:px-6 pb-6 pt-4 space-y-4"
                           >
                             {entry.recommended_movies && entry.recommended_movies.length > 0 && (
@@ -332,36 +370,46 @@ const MoodHistoryPage = () => {
                                 </span>
                                 <div className="flex flex-wrap gap-2">
                                   {entry.recommended_movies.map((m) => (
-                                    <span
+                                    <KineticOptionPill
                                       key={m.id}
-                                      className="px-3 py-1.5 bg-[#060709] border border-[#eceff3]/12 font-mono text-[11px] text-[#eceff3]/80"
+                                      onClick={() =>
+                                        navigate('/recommendations', {
+                                          state: {
+                                            text: entry.text_input,
+                                            mode: entry.recommendation_mode,
+                                          },
+                                        })
+                                      }
+                                      className="px-3 py-1.5 bg-[#060709] border border-[#eceff3]/12 hover:border-[#86bece]/50 font-mono text-[11px] text-[#eceff3]/80"
                                     >
                                       {m.title} ({m.language_name || 'English'})
-                                    </span>
+                                    </KineticOptionPill>
                                   ))}
                                 </div>
                               </div>
                             )}
 
-                            <button
-                              type="button"
-                              onClick={() =>
-                                navigate('/recommendations', {
-                                  state: {
-                                    text: entry.text_input,
-                                    mode: entry.recommendation_mode,
-                                  },
-                                })
-                              }
-                              className="cyber-pill-cta inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-medium"
-                            >
-                              <span>Re-run recommendations</span>
-                              <ArrowRight className="w-3.5 h-3.5" />
-                            </button>
+                            <MagneticButton className="rounded-full" strength={4}>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  navigate('/recommendations', {
+                                    state: {
+                                      text: entry.text_input,
+                                      mode: entry.recommendation_mode,
+                                    },
+                                  })
+                                }
+                                className="cyber-pill-cta inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-medium"
+                              >
+                                <span>Re-run recommendations</span>
+                                <ArrowRight className="w-3.5 h-3.5" />
+                              </button>
+                            </MagneticButton>
                           </motion.div>
                         )}
                       </AnimatePresence>
-                    </div>
+                    </Tilt3DCard>
                   </motion.div>
                 );
               })}

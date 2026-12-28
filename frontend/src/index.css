@@ -78,7 +78,20 @@ body {
   border-top: 1px solid rgba(236, 239, 243, 0.12);
 }
 
-/* Subtle film grain / scanline texture overlay */
+/* 3D Utility Classes */
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+/* Subtle film grain / scanline grid overlay */
 .editorial-grid-bg {
   background-image:
     linear-gradient(to right, rgba(236, 239, 243, 0.03) 1px, transparent 1px),
@@ -120,7 +133,8 @@ body {
   transition: background-color 0.35s cubic-bezier(0.33, 1, 0.68, 1),
     color 0.35s cubic-bezier(0.33, 1, 0.68, 1),
     border-color 0.35s cubic-bezier(0.33, 1, 0.68, 1),
-    transform 0.35s cubic-bezier(0.33, 1, 0.68, 1);
+    transform 0.35s cubic-bezier(0.33, 1, 0.68, 1),
+    box-shadow 0.35s cubic-bezier(0.33, 1, 0.68, 1);
 }
 
 .cyber-pill-cta:hover,
@@ -128,6 +142,194 @@ body {
   background-color: #f0f0eb;
   color: #060709;
   border-color: #f0f0eb;
+  box-shadow: 0 8px 24px rgba(134, 190, 206, 0.18);
+}
+
+/* Magnetic Button Gloss Sweep */
+.magnetic-gloss-sweep {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(134, 190, 206, 0.26) 48%,
+    rgba(236, 239, 243, 0.22) 52%,
+    transparent 78%
+  );
+  transform: translateX(-130%) skewX(-18deg);
+  transition: transform 0.65s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.group\/mag:hover .magnetic-gloss-sweep {
+  transform: translateX(130%) skewX(-18deg);
+}
+
+/* Kinetic Option Pill Sliding Sheen Sweep */
+.pill-sheen-sweep {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(134, 190, 206, 0.22) 50%,
+    transparent 75%
+  );
+  transform: translateX(-125%) skewX(-20deg);
+  transition: transform 0.55s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.group\/pill:hover .pill-sheen-sweep {
+  transform: translateX(125%) skewX(-20deg);
+}
+
+/* Diagonal Glass Sheen on Movie Posters */
+.poster-sheen {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    125deg,
+    transparent 34%,
+    rgba(236, 239, 243, 0.14) 47%,
+    rgba(134, 190, 206, 0.18) 51%,
+    transparent 64%
+  );
+  transform: translateX(-110%) translateY(-20%);
+  transition: transform 0.78s cubic-bezier(0.33, 1, 0.68, 1);
+  pointer-events: none;
+}
+
+.group:hover .poster-sheen {
+  transform: translateX(110%) translateY(20%);
+}
+
+/* Rotating 3D Rim Light (Conic Gradient Border) */
+@property --rim-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes rim-rotate {
+  to {
+    --rim-angle: 360deg;
+  }
+}
+
+.rim-light-frame {
+  position: relative;
+}
+
+.rim-light-frame::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--rim-angle),
+    transparent 0deg,
+    transparent 210deg,
+    rgba(134, 190, 206, 0.85) 280deg,
+    rgba(240, 240, 235, 0.75) 315deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s cubic-bezier(0.33, 1, 0.68, 1);
+  animation: rim-rotate 5s linear infinite;
+}
+
+.rim-light-frame:focus-within::before,
+.rim-light-frame:hover::before {
+  opacity: 1;
+}
+
+/* Pure CSS 3D Orbital Gyroscope Rotations */
+@keyframes orbital-spin-a {
+  from {
+    transform: rotateZ(0deg);
+  }
+  to {
+    transform: rotateZ(360deg);
+  }
+}
+
+@keyframes orbital-spin-b {
+  from {
+    transform: rotateZ(0deg) rotateX(0deg);
+  }
+  to {
+    transform: rotateZ(360deg) rotateX(360deg);
+  }
+}
+
+@keyframes orbital-spin-c {
+  from {
+    transform: rotateZ(360deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateZ(0deg) rotateY(360deg);
+  }
+}
+
+.orbital-spin-a {
+  animation: orbital-spin-a 28s linear infinite;
+}
+
+.orbital-spin-b {
+  animation: orbital-spin-b 22s linear infinite;
+}
+
+.orbital-spin-c {
+  animation: orbital-spin-c 18s linear infinite;
+}
+
+/* Animated SVG Dash Flow for Active ExplainableAI Connections */
+@keyframes dash-flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.node-dash-flow {
+  stroke-dasharray: 6 6;
+  animation: dash-flow 1.1s linear infinite;
+}
+
+/* Footer Hairline Hover Sweep */
+.link-hairline-sweep {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.25s ease, transform 0.25s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.link-hairline-sweep::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: #86bece;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.link-hairline-sweep:hover {
+  color: #eceff3;
+  transform: translateX(3px);
+}
+
+.link-hairline-sweep:hover::after {
+  transform: scaleX(1);
 }
 
 /* Shimmer / Skeleton Animation */
@@ -162,11 +364,20 @@ body {
     scroll-behavior: auto;
   }
 
-  .skeleton-pulse {
+  .skeleton-pulse,
+  .orbital-spin-a,
+  .orbital-spin-b,
+  .orbital-spin-c,
+  .node-dash-flow,
+  .rim-light-frame::before {
     animation: none;
   }
 
-  .cyber-pill-cta {
+  .cyber-pill-cta,
+  .magnetic-gloss-sweep,
+  .pill-sheen-sweep,
+  .poster-sheen,
+  .link-hairline-sweep {
     transition-duration: 0.01ms;
   }
 }
