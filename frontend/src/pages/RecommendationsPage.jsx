@@ -1,25 +1,28 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Sparkles, RefreshCw, SlidersHorizontal, AlertCircle, ArrowLeft, Globe, Film, Search } from 'lucide-react';
+import { RefreshCw, AlertCircle, ArrowLeft, Globe, Film } from 'lucide-react';
 import {
   getRecommendations, getFavorites, addFavorite, removeFavorite,
   getWatched, addWatched, removeWatched, addHidden
 } from '../services/api';
 import OttSectionRow from '../components/OttSectionRow';
 import SkeletonSectionRow from '../components/SkeletonSectionRow';
-import FilterBar from '../components/FilterBar';
+import FilterBar, { MEDIA_TYPES } from '../components/FilterBar';
 import ExplainableAI from '../components/ExplainableAI';
 import MovieDetailsModal from '../components/MovieDetailsModal';
 import TrailerModal from '../components/TrailerModal';
 import { useToast } from '../context/ToastContext';
+import ScrambleText from '../components/motion/ScrambleText';
+import CrosshairReticles from '../components/motion/CrosshairReticles';
+import { CYBER_EASE } from '../components/motion/constants';
 
 const MODES = [
-  { id: 'Match My Mood', label: 'Match My Mood', icon: '🎭' },
-  { id: 'Cheer Me Up', label: 'Cheer Me Up', icon: '☀️' },
-  { id: 'Inspire Me', label: 'Inspire Me', icon: '🚀' },
-  { id: 'Make Me Laugh', label: 'Make Me Laugh', icon: '😂' },
-  { id: 'Surprise Me', label: 'Surprise Me', icon: '🔮' },
+  { id: 'Match My Mood', index: '01', label: 'Match My Mood' },
+  { id: 'Cheer Me Up', index: '02', label: 'Cheer Me Up' },
+  { id: 'Inspire Me', index: '03', label: 'Inspire Me' },
+  { id: 'Make Me Laugh', index: '04', label: 'Make Me Laugh' },
+  { id: 'Surprise Me', index: '05', label: 'Surprise Me' },
 ];
 
 const RecommendationsPage = () => {
@@ -27,13 +30,13 @@ const RecommendationsPage = () => {
   const navigate = useNavigate();
   const { addToast } = useToast();
 
-  const initialText = location.state?.text || "I feel lonely today.";
-  const initialMode = location.state?.mode || "Match My Mood";
-  const initialLang = location.state?.language || "Any Language";
-  const initialPlatform = location.state?.streaming_platform || "Any Platform";
-  const initialType = location.state?.media_type || "All Types";
+  const initialText = location.state?.text || 'I feel lonely today.';
+  const initialMode = location.state?.mode || 'Match My Mood';
+  const initialLang = location.state?.language || 'Any Language';
+  const initialPlatform = location.state?.streaming_platform || 'Any Platform';
+  const initialType = location.state?.media_type || 'All Types';
 
-  const [inputText, setInputText] = useState(initialText);
+  const [inputText] = useState(initialText);
   const [currentMode, setCurrentMode] = useState(initialMode);
   const [selectedLanguage, setSelectedLanguage] = useState(initialLang);
   const [selectedPlatform, setSelectedPlatform] = useState(initialPlatform);
@@ -59,7 +62,7 @@ const RecommendationsPage = () => {
       setFavoriteIds(new Set(favs.map((f) => f.movie_id)));
       setWatchedIds(new Set(watched.map((w) => w.movie_id)));
     } catch (err) {
-      console.error("Error fetching user lists:", err);
+      console.error('Error fetching user lists:', err);
     }
   };
 
@@ -73,13 +76,13 @@ const RecommendationsPage = () => {
         language: selectedLanguage,
         streaming_platform: selectedPlatform,
         media_type: selectedType,
-        topK: 10
+        topK: 10,
       });
       setData(res);
     } catch (err) {
-      console.error("Recommendation error:", err);
-      setError("Failed to fetch recommendations. Ensure FastAPI backend is running.");
-      addToast("Failed to load recommendations. Check backend server.", "error");
+      console.error('Recommendation error:', err);
+      setError('Failed to fetch recommendations. Ensure FastAPI backend is running.');
+      addToast('Failed to load recommendations. Check backend server.', 'error');
     } finally {
       setLoading(false);
     }
@@ -99,14 +102,14 @@ const RecommendationsPage = () => {
           next.delete(movieId);
           return next;
         });
-        addToast("Removed from favorites.", "info");
+        addToast('Removed from favorites.', 'info');
       } else {
         await addFavorite(movieId);
         setFavoriteIds((prev) => new Set(prev).add(movieId));
-        addToast("Added to favorites!", "success");
+        addToast('Added to favorites!', 'success');
       }
-    } catch (err) {
-      addToast("Failed to update favorite.", "error");
+    } catch {
+      addToast('Failed to update favorite.', 'error');
     }
   };
 
@@ -119,11 +122,11 @@ const RecommendationsPage = () => {
           next.delete(movieId);
           return next;
         });
-        addToast("Marked as unwatched.", "info");
+        addToast('Marked as unwatched.', 'info');
       } else {
         await addWatched(movieId);
         setWatchedIds((prev) => new Set(prev).add(movieId));
-        addToast("Marked watched! Excluded from future recommendations.", "success");
+        addToast('Marked watched! Excluded from future recommendations.', 'success');
         if (data) {
           const filterId = (list) => (list || []).filter((m) => m.id !== movieId);
           setData((prev) => {
@@ -141,8 +144,8 @@ const RecommendationsPage = () => {
           });
         }
       }
-    } catch (err) {
-      addToast("Failed to update watched status.", "error");
+    } catch {
+      addToast('Failed to update watched status.', 'error');
     }
   };
 
@@ -165,9 +168,9 @@ const RecommendationsPage = () => {
           };
         });
       }
-      addToast("Movie hidden and excluded from future recommendations.", "info");
-    } catch (err) {
-      addToast("Failed to hide movie.", "error");
+      addToast('Movie hidden and excluded from future recommendations.', 'info');
+    } catch {
+      addToast('Failed to hide movie.', 'error');
     }
   };
 
@@ -194,77 +197,81 @@ const RecommendationsPage = () => {
 
   return (
     <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-8">
-      {/* Top Controls */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      {/* Top Bar */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-[#eceff3]/12 pb-5">
         <button
+          type="button"
           onClick={() => navigate('/')}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-white border border-zinc-800 text-xs font-semibold transition-all shadow-md"
+          className="cyber-pill-cta inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-medium"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Input</span>
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Back to Prompt</span>
         </button>
 
-        <div className="flex items-center gap-2 text-xs text-zinc-400">
-          <Sparkles className="w-4 h-4 text-red-500" />
-          <span>Multilingual Semantic Vector Search Engine</span>
+        <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#86bece]">
+          02 / Multilingual Recommendation Engine
         </div>
       </div>
 
       {/* Emotion Dashboard Banner */}
       {data && !loading && (
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          className="glass-panel p-6 sm:p-8 rounded-3xl border border-red-500/20 shadow-2xl relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+          transition={{ duration: 0.45, ease: CYBER_EASE }}
+          className="relative glass-panel p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
         >
-          <div className="space-y-2 max-w-2xl">
-            <span className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
-              User Emotion Context
-            </span>
-            <blockquote className="text-xl sm:text-2xl font-black text-white italic">
-              "{data.input_text}"
+          <CrosshairReticles active />
+
+          <div className="space-y-3 max-w-3xl">
+            <div className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#86bece]">
+              Active Emotion Context
+            </div>
+            <blockquote className="font-display text-2xl sm:text-3xl font-bold text-[#eceff3] tracking-[-0.02em] leading-snug">
+              &ldquo;{data.input_text}&rdquo;
             </blockquote>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-2">
-              <div className="px-3 py-1 rounded-full bg-red-600/20 border border-red-500/40 text-red-400 text-xs font-extrabold uppercase flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                Mood: {data.detected_emotion}
-              </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1 font-mono text-[10px] uppercase tracking-[0.16em]">
+              <span className="px-3 py-1 border border-[#86bece]/50 bg-[#86bece]/10 text-[#86bece] flex items-center gap-2">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#86bece] animate-pulse" />
+                MOOD · {data.detected_emotion}
+              </span>
 
               {data.detected_intent && (
-                <div className="px-3 py-1 rounded-full bg-emerald-950/60 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
-                  Intent: {data.detected_intent}
-                </div>
+                <span className="px-3 py-1 border border-[#eceff3]/15 bg-[#060709] text-[#eceff3]/80">
+                  INTENT · {data.detected_intent}
+                </span>
               )}
 
               {Array.isArray(data.detected_genres) && data.detected_genres.length > 0 && (
-                <div className="px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/30 text-cyan-300 text-xs font-bold">
-                  Genres: {data.detected_genres.slice(0, 3).join(', ')}
-                </div>
+                <span className="px-3 py-1 border border-[#eceff3]/15 bg-[#060709] text-[#eceff3]/80">
+                  GENRES · {data.detected_genres.slice(0, 3).join(', ')}
+                </span>
               )}
 
-              <div className="px-3 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-zinc-300 text-xs font-bold">
-                Confidence: {Math.round((data.confidence || 0.88) * 100)}%
-              </div>
+              <span className="px-3 py-1 border border-[#eceff3]/15 bg-[#060709] text-[#eceff3]/80">
+                CONF · {Math.round((data.confidence || 0.88) * 100)}%
+              </span>
 
-              <div className="px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/30 text-purple-300 text-xs font-bold">
-                Mode: {data.recommendation_mode}
-              </div>
+              <span className="px-3 py-1 border border-[#eceff3]/15 bg-[#060709] text-[#eceff3]/80">
+                MODE · {data.recommendation_mode}
+              </span>
 
-              {selectedLanguage !== "Any Language" && (
-                <div className="px-3 py-1 rounded-full bg-blue-950/60 border border-blue-500/30 text-blue-300 text-xs font-bold flex items-center gap-1">
-                  <Globe className="w-3 h-3" />
-                  <span>{selectedLanguage}</span>
-                </div>
+              {selectedLanguage !== 'Any Language' && (
+                <span className="px-3 py-1 border border-[#eceff3]/15 bg-[#060709] text-[#eceff3]/80 flex items-center gap-1.5">
+                  <Globe className="w-3 h-3 text-[#86bece]" />
+                  {selectedLanguage}
+                </span>
               )}
             </div>
           </div>
 
           <button
+            type="button"
             onClick={() => fetchRecommendationsList()}
-            className="px-4 py-2.5 rounded-2xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-white text-xs font-bold flex items-center gap-2 transition-all shadow-md shrink-0"
+            className="cyber-pill-cta px-5 py-2.5 rounded-full text-xs font-medium flex items-center gap-2 shrink-0"
           >
-            <RefreshCw className="w-4 h-4 text-red-500" />
+            <RefreshCw className="w-3.5 h-3.5" />
             <span>Re-analyze</span>
           </button>
         </motion.div>
@@ -285,45 +292,91 @@ const RecommendationsPage = () => {
         minRating={minRating}
         onMinRatingChange={setMinRating}
         onResetFilters={() => {
-          setSelectedLanguage("Any Language");
-          setSelectedPlatform("Any Platform");
-          setSelectedType("All Types");
-          setSelectedGenre("All Genres");
-          setSelectedEra("All Eras");
+          setSelectedLanguage('Any Language');
+          setSelectedPlatform('Any Platform');
+          setSelectedType('All Types');
+          setSelectedGenre('All Genres');
+          setSelectedEra('All Eras');
           setMinRating(0);
         }}
       />
 
-      {/* Mode Switcher Tabs */}
-      <div className="space-y-3">
-        <h2 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-          <SlidersHorizontal className="w-4 h-4 text-red-500" />
-          <span>Recommendation Strategy Mode</span>
-        </h2>
+      {/* Sliding Pill Switchers: Recommendation Strategy Mode & Media Format */}
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        {/* Strategy Mode Sliding Solid #f0f0eb Pills */}
+        <div className="space-y-3">
+          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#eceff3]/50">
+            Recommendation Strategy Mode
+          </div>
+          <div className="flex flex-wrap gap-1.5 p-1.5 border border-[#eceff3]/12 bg-[#0b0d12]/80 rounded-full w-fit max-w-full">
+            {MODES.map((mode) => {
+              const isActive = currentMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setCurrentMode(mode.id)}
+                  className={`relative px-4 py-2 rounded-full text-xs font-medium transition-colors duration-200 ${
+                    isActive
+                      ? 'text-[#060709]'
+                      : 'text-[#eceff3]/65 hover:text-[#eceff3]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="rec-mode-pill"
+                      transition={{ duration: 0.35, ease: CYBER_EASE }}
+                      className="absolute inset-0 rounded-full bg-[#f0f0eb]"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-1.5 whitespace-nowrap">
+                    <span className={`font-mono text-[9px] ${isActive ? 'text-[#060709]/60' : 'text-[#86bece]'}`}>
+                      {mode.index}
+                    </span>
+                    <span>{mode.label}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-        <div className="flex flex-wrap gap-2">
-          {MODES.map((mode) => {
-            const isActive = currentMode === mode.id;
-            return (
-              <button
-                key={mode.id}
-                onClick={() => setCurrentMode(mode.id)}
-                className={`px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center gap-2 transition-all shadow-sm ${
-                  isActive
-                    ? 'bg-red-600 text-white shadow-lg shadow-red-600/30 ring-2 ring-red-500 scale-105'
-                    : 'bg-zinc-900/80 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800'
-                }`}
-              >
-                <span>{mode.icon}</span>
-                <span>{mode.label}</span>
-              </button>
-            );
-          })}
+        {/* Media Type Sliding Solid #f0f0eb Pills */}
+        <div className="space-y-3">
+          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#eceff3]/50">
+            Media Format Filter
+          </div>
+          <div className="flex flex-wrap gap-1.5 p-1.5 border border-[#eceff3]/12 bg-[#0b0d12]/80 rounded-full w-fit max-w-full">
+            {MEDIA_TYPES.map((type) => {
+              const isActive = selectedType === type;
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  onClick={() => setSelectedType(type)}
+                  className={`relative px-3.5 py-2 rounded-full text-xs font-medium transition-colors duration-200 ${
+                    isActive
+                      ? 'text-[#060709]'
+                      : 'text-[#eceff3]/65 hover:text-[#eceff3]'
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="rec-type-pill"
+                      transition={{ duration: 0.35, ease: CYBER_EASE }}
+                      className="absolute inset-0 rounded-full bg-[#f0f0eb]"
+                    />
+                  )}
+                  <span className="relative z-10 whitespace-nowrap">{type}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 
       {/* Movie Recommendations — Horizontally Scrollable OTT rows */}
-      <div className="space-y-6">
+      <div className="space-y-6 pt-2">
         {/* Loading Skeletons */}
         {loading && (
           <div className="space-y-8">
@@ -334,13 +387,19 @@ const RecommendationsPage = () => {
 
         {/* Error State */}
         {error && !loading && (
-          <div className="p-8 rounded-3xl bg-rose-950/30 border border-rose-900/50 text-center space-y-4 max-w-xl mx-auto my-12 shadow-2xl">
-            <AlertCircle className="w-12 h-12 text-rose-500 mx-auto" />
-            <h3 className="text-lg font-bold text-white">Backend Connection Required</h3>
-            <p className="text-sm text-zinc-400 leading-relaxed">{error}</p>
+          <div className="relative p-10 border border-rose-500/30 bg-[#0b0d12] text-center space-y-4 max-w-xl mx-auto my-12">
+            <CrosshairReticles />
+            <AlertCircle className="w-10 h-10 text-[#E50914] mx-auto" />
+            <ScrambleText
+              as="h3"
+              text="Backend Connection Required"
+              className="font-display text-xl font-bold text-[#eceff3]"
+            />
+            <p className="text-sm text-[#eceff3]/60 leading-relaxed">{error}</p>
             <button
+              type="button"
               onClick={() => fetchRecommendationsList()}
-              className="px-6 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500 transition-all shadow-lg"
+              className="cyber-pill-cta px-6 py-2.5 rounded-full text-xs font-medium"
             >
               Retry Request
             </button>
@@ -350,7 +409,7 @@ const RecommendationsPage = () => {
         {!loading && !error && data && (() => {
           const sectionOrder = [
             'Perfect Matches',
-            'Editor\'s Picks',
+            "Editor's Picks",
             'Top Rated',
             'Trending Now',
             'Hidden Gems',
@@ -361,40 +420,49 @@ const RecommendationsPage = () => {
             'Similar Movies',
           ];
 
-          const sections = data.sections && typeof data.sections === 'object'
-            ? sectionOrder
-                .filter((name) => Array.isArray(data.sections[name]) && data.sections[name].length > 0)
-                .map((name) => ({
-                  name,
-                  movies: filterMovieList(data.sections[name]),
-                  subtitle: name === 'Dubbed Recommendations' ? 'Shown separately — native dubbed audio options' : undefined,
-                }))
-                .filter((sec) => sec.movies.length > 0)
-            : [];
+          const sections =
+            data.sections && typeof data.sections === 'object'
+              ? sectionOrder
+                  .filter((name) => Array.isArray(data.sections[name]) && data.sections[name].length > 0)
+                  .map((name) => ({
+                    name,
+                    movies: filterMovieList(data.sections[name]),
+                    subtitle:
+                      name === 'Dubbed Recommendations'
+                        ? 'Shown separately — native dubbed audio options'
+                        : undefined,
+                  }))
+                  .filter((sec) => sec.movies.length > 0)
+              : [];
 
           const fallback = filterMovieList(data.recommendations || []);
-          const rows = sections.length > 0
-            ? sections
-            : [{ name: 'Top Recommendations', movies: fallback }];
+          const rows =
+            sections.length > 0
+              ? sections
+              : [{ name: 'Top Recommendations', movies: fallback }];
 
           if (rows.every((r) => r.movies.length === 0)) {
             return (
-              <div className="glass-panel p-12 rounded-3xl text-center space-y-3 max-w-md mx-auto my-12 border border-zinc-800">
-                <Film className="w-12 h-12 text-zinc-600 mx-auto" />
-                <h3 className="text-lg font-bold text-white">No Movies Match Active Filters</h3>
-                <p className="text-xs text-zinc-400">
+              <div className="relative glass-panel p-12 text-center space-y-4 max-w-md mx-auto my-12">
+                <CrosshairReticles />
+                <Film className="w-10 h-10 text-[#86bece]/60 mx-auto" />
+                <h3 className="font-display text-lg font-bold text-[#eceff3]">
+                  No Movies Match Active Filters
+                </h3>
+                <p className="text-xs text-[#eceff3]/55">
                   Try adjusting or resetting your filter criteria to view recommendations.
                 </p>
                 <button
+                  type="button"
                   onClick={() => {
-                    setSelectedLanguage("Any Language");
-                    setSelectedPlatform("Any Platform");
-                    setSelectedType("All Types");
-                    setSelectedGenre("All Genres");
-                    setSelectedEra("All Eras");
+                    setSelectedLanguage('Any Language');
+                    setSelectedPlatform('Any Platform');
+                    setSelectedType('All Types');
+                    setSelectedGenre('All Genres');
+                    setSelectedEra('All Eras');
                     setMinRating(0);
                   }}
-                  className="px-4 py-2 rounded-xl bg-red-600 text-white text-xs font-bold shadow-md hover:bg-red-500 transition-all"
+                  className="cyber-pill-cta px-5 py-2 rounded-full text-xs font-medium"
                 >
                   Reset All Filters
                 </button>
@@ -402,9 +470,10 @@ const RecommendationsPage = () => {
             );
           }
 
-          return rows.map((row) => (
+          return rows.map((row, idx) => (
             <OttSectionRow
               key={row.name}
+              indexLabel={String(idx + 1).padStart(2, '0')}
               title={row.name}
               subtitle={row.subtitle}
               movies={row.movies}
@@ -419,7 +488,7 @@ const RecommendationsPage = () => {
         })()}
       </div>
 
-      {/* EXPLAINABLE AI SECTION */}
+      {/* EXPLAINABLE AI RADIAL NODE GRAPH */}
       {!loading && data && (
         <ExplainableAI
           detectedEmotion={data.detected_emotion}

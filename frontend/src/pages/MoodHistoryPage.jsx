@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  History, Sparkles, Calendar, ArrowRight, Heart, BarChart3,
-  PieChart, Eye, Globe, Tv, Layers
-} from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Calendar, ArrowRight, Plus, History } from 'lucide-react';
 import { getMoodHistory, getFavorites, getWatched } from '../services/api';
+import ScrambleText from '../components/motion/ScrambleText';
+import CrosshairReticles from '../components/motion/CrosshairReticles';
+import { CYBER_EASE } from '../components/motion/constants';
 
 const MoodHistoryPage = () => {
   const navigate = useNavigate();
@@ -13,6 +13,7 @@ const MoodHistoryPage = () => {
   const [favoritesCount, setFavoritesCount] = useState(0);
   const [watchedCount, setWatchedCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [expandedId, setExpandedId] = useState(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -21,13 +22,16 @@ const MoodHistoryPage = () => {
         const [histRes, favRes, watchedRes] = await Promise.all([
           getMoodHistory(),
           getFavorites(),
-          getWatched()
+          getWatched(),
         ]);
         setHistory(histRes);
+        if (histRes?.[0]?.id !== undefined) {
+          setExpandedId(histRes[0].id);
+        }
         setFavoritesCount(favRes.length);
         setWatchedCount(watchedRes.length);
       } catch (err) {
-        console.error("Error fetching analytics data:", err);
+        console.error('Error fetching analytics data:', err);
       } finally {
         setLoading(false);
       }
@@ -35,7 +39,6 @@ const MoodHistoryPage = () => {
     fetchData();
   }, []);
 
-  // Compute Analytics Stats
   const emotionCounts = history.reduce((acc, curr) => {
     acc[curr.detected_emotion] = (acc[curr.detected_emotion] || 0) + 1;
     return acc;
@@ -48,101 +51,95 @@ const MoodHistoryPage = () => {
 
   const sortedEmotions = Object.entries(emotionCounts).sort((a, b) => b[1] - a[1]);
   const sortedModes = Object.entries(modeCounts).sort((a, b) => b[1] - a[1]);
-  const topEmotion = sortedEmotions[0]?.[0] || 'Neutral';
   const latestEntry = history[0];
 
+  const kpis = [
+    { index: '01', label: 'Total AI Scans', value: String(history.length).padStart(2, '0') },
+    { index: '02', label: 'Latest Mood', value: latestEntry?.detected_emotion || 'N/A' },
+    { index: '03', label: 'Saved Favorites', value: String(favoritesCount).padStart(2, '0') },
+    { index: '04', label: 'Watched Movies', value: String(watchedCount).padStart(2, '0') },
+  ];
+
   return (
-    <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-10">
-      {/* Dashboard Title Header */}
-      <div className="border-b border-zinc-800 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-black text-white tracking-tight flex items-center gap-3">
-            <BarChart3 className="w-8 h-8 text-red-500" />
-            <span>Personal AI Analytics & Mood Dashboard</span>
-          </h1>
-          <p className="text-sm text-zinc-400 mt-1">
-            Visual insights into your emotional cinema trends, viewing preferences, and timeline history.
+    <div className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-12">
+      {/* Header */}
+      <div className="border-b border-[#eceff3]/12 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div className="space-y-2">
+          <div className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#86bece]">
+            04 / Emotional Telemetry
+          </div>
+          <ScrambleText
+            as="h1"
+            text="Mood Analytics & History"
+            className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.03em] text-[#eceff3]"
+          />
+          <p className="text-sm text-[#eceff3]/55">
+            Longitudinal insights into your emotional cinema patterns and past inference runs.
           </p>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300">
-          <Sparkles className="w-4 h-4 text-red-500" />
-          <span>{history.length} Analysis Runs Logged</span>
+        <div className="font-mono text-[10px] uppercase tracking-[0.2em] px-3.5 py-2 border border-[#86bece]/40 bg-[#0b0d12] text-[#86bece] shrink-0">
+          {history.length} Runs Logged
         </div>
       </div>
 
-      {/* KPI Stats Grid */}
+      {/* KPI Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Total Scans */}
-        <div className="glass-panel p-5 rounded-2xl border border-zinc-800 flex items-center gap-4 shadow-xl">
-          <div className="w-12 h-12 rounded-xl bg-red-600/20 text-red-500 border border-red-500/30 flex items-center justify-center shrink-0">
-            <BarChart3 className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-black text-white">{history.length}</div>
-            <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Total AI Scans</div>
-          </div>
-        </div>
-
-        {/* Card 2: Current Mood */}
-        <div className="glass-panel p-5 rounded-2xl border border-zinc-800 flex items-center gap-4 shadow-xl">
-          <div className="w-12 h-12 rounded-xl bg-purple-600/20 text-purple-400 border border-purple-500/30 flex items-center justify-center shrink-0">
-            <Sparkles className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-lg font-black text-white line-clamp-1">{latestEntry?.detected_emotion || 'N/A'}</div>
-            <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Latest Mood</div>
-          </div>
-        </div>
-
-        {/* Card 3: Saved Favorites */}
-        <div className="glass-panel p-5 rounded-2xl border border-zinc-800 flex items-center gap-4 shadow-xl">
-          <div className="w-12 h-12 rounded-xl bg-rose-600/20 text-rose-500 border border-rose-500/30 flex items-center justify-center shrink-0">
-            <Heart className="w-6 h-6 fill-rose-500" />
-          </div>
-          <div>
-            <div className="text-2xl font-black text-white">{favoritesCount}</div>
-            <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Saved Favorites</div>
-          </div>
-        </div>
-
-        {/* Card 4: Watched Movies */}
-        <div className="glass-panel p-5 rounded-2xl border border-zinc-800 flex items-center gap-4 shadow-xl">
-          <div className="w-12 h-12 rounded-xl bg-emerald-600/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
-            <Eye className="w-6 h-6" />
-          </div>
-          <div>
-            <div className="text-2xl font-black text-white">{watchedCount}</div>
-            <div className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Watched Movies</div>
-          </div>
-        </div>
+        {kpis.map((item, idx) => (
+          <motion.div
+            key={item.index}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.45, delay: idx * 0.06, ease: CYBER_EASE }}
+            className="relative glass-panel p-6 space-y-3"
+          >
+            <CrosshairReticles size="xs" active={idx === 1 && Boolean(latestEntry)} />
+            <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#86bece]">
+              {item.index} / {item.label}
+            </div>
+            <div className="font-display text-3xl font-bold text-[#eceff3] tracking-tight truncate">
+              {item.value}
+            </div>
+          </motion.div>
+        ))}
       </div>
 
-      {/* Visual Analytics Charts Section */}
+      {/* Distribution Widgets */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Emotion Distribution Widget */}
-        <div className="glass-panel p-6 rounded-3xl border border-zinc-800 space-y-4 shadow-xl">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <PieChart className="w-4 h-4 text-red-500" />
-            <span>Top Detected Emotions Distribution</span>
-          </h3>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, ease: CYBER_EASE }}
+          className="relative glass-panel p-6 sm:p-8 space-y-5"
+        >
+          <CrosshairReticles size="xs" />
+          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#86bece]">
+            Distribution · Detected Emotions
+          </div>
 
           {sortedEmotions.length === 0 ? (
-            <p className="text-xs text-zinc-500">No mood scans recorded yet.</p>
+            <p className="text-xs text-[#eceff3]/45">No mood scans recorded yet.</p>
           ) : (
-            <div className="space-y-3 pt-2">
+            <div className="space-y-4 pt-1">
               {sortedEmotions.slice(0, 5).map(([emotion, count]) => {
                 const pct = Math.round((count / history.length) * 100);
                 return (
-                  <div key={emotion} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs font-semibold text-zinc-300">
-                      <span>{emotion}</span>
-                      <span className="text-zinc-500">{count} times ({pct}%)</span>
+                  <div key={emotion} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-display font-medium text-[#eceff3]">{emotion}</span>
+                      <span className="font-mono text-[10px] text-[#eceff3]/50">
+                        {count} · {pct}%
+                      </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-zinc-950 overflow-hidden border border-zinc-800">
-                      <div
-                        className="h-full bg-gradient-to-r from-red-600 to-rose-500 rounded-full"
-                        style={{ width: `${pct}%` }}
+                    <div className="w-full h-[3px] bg-[#eceff3]/10 overflow-hidden">
+                      <motion.div
+                        initial={{ scaleX: 0 }}
+                        whileInView={{ scaleX: pct / 100 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.65, ease: CYBER_EASE }}
+                        className="h-full bg-[#86bece] origin-left"
                       />
                     </div>
                   </div>
@@ -150,31 +147,41 @@ const MoodHistoryPage = () => {
               })}
             </div>
           )}
-        </div>
+        </motion.div>
 
-        {/* Strategy Mode Usage Widget */}
-        <div className="glass-panel p-6 rounded-3xl border border-zinc-800 space-y-4 shadow-xl">
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
-            <Layers className="w-4 h-4 text-purple-400" />
-            <span>Recommendation Strategy Modes Used</span>
-          </h3>
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.5, delay: 0.08, ease: CYBER_EASE }}
+          className="relative glass-panel p-6 sm:p-8 space-y-5"
+        >
+          <CrosshairReticles size="xs" />
+          <div className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#86bece]">
+            Usage · Strategy Modes
+          </div>
 
           {sortedModes.length === 0 ? (
-            <p className="text-xs text-zinc-500">No strategy usage recorded yet.</p>
+            <p className="text-xs text-[#eceff3]/45">No strategy usage recorded yet.</p>
           ) : (
-            <div className="space-y-3 pt-2">
+            <div className="space-y-4 pt-1">
               {sortedModes.map(([mode, count]) => {
                 const pct = Math.round((count / history.length) * 100);
                 return (
-                  <div key={mode} className="space-y-1">
-                    <div className="flex items-center justify-between text-xs font-semibold text-zinc-300">
-                      <span>{mode}</span>
-                      <span className="text-zinc-500">{count} times ({pct}%)</span>
+                  <div key={mode} className="space-y-1.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="font-display font-medium text-[#eceff3]">{mode}</span>
+                      <span className="font-mono text-[10px] text-[#eceff3]/50">
+                        {count} · {pct}%
+                      </span>
                     </div>
-                    <div className="w-full h-2 rounded-full bg-zinc-950 overflow-hidden border border-zinc-800">
-                      <div
-                        className="h-full bg-gradient-to-r from-purple-600 to-indigo-500 rounded-full"
-                        style={{ width: `${pct}%` }}
+                    <div className="w-full h-[3px] bg-[#eceff3]/10 overflow-hidden">
+                      <motion.div
+                        initial={{ scaleX: 0 }}
+                        whileInView={{ scaleX: pct / 100 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.65, ease: CYBER_EASE }}
+                        className="h-full bg-[#f0f0eb] origin-left"
                       />
                     </div>
                   </div>
@@ -182,112 +189,183 @@ const MoodHistoryPage = () => {
               })}
             </div>
           )}
-        </div>
+        </motion.div>
       </div>
 
-      {/* Timeline Activity Log */}
+      {/* Vertical #86bece Rail Timeline with Expandable '+' Accordion Rows */}
       <div className="space-y-6">
-        <h2 className="text-xl font-bold text-white tracking-wide flex items-center gap-2">
-          <History className="w-5 h-5 text-red-500" />
-          <span>Interactive Timeline Log</span>
-        </h2>
+        <div className="flex items-end justify-between border-b border-[#eceff3]/12 pb-3">
+          <ScrambleText
+            as="h2"
+            text="Inference Timeline"
+            className="font-display text-2xl sm:text-3xl font-bold tracking-[-0.02em] text-[#eceff3]"
+          />
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#eceff3]/45">
+            Select row to expand
+          </span>
+        </div>
 
         {loading && (
           <div className="space-y-4">
             {[...Array(3)].map((_, idx) => (
-              <div key={idx} className="h-28 rounded-2xl skeleton-pulse bg-zinc-900/60 border border-zinc-800" />
+              <div key={idx} className="h-24 border border-[#eceff3]/10 skeleton-pulse" />
             ))}
           </div>
         )}
 
         {!loading && history.length === 0 && (
-          <div className="glass-panel p-12 rounded-3xl text-center space-y-3 max-w-md mx-auto border border-zinc-800">
-            <History className="w-12 h-12 text-zinc-600 mx-auto" />
-            <h3 className="text-lg font-bold text-white">No Timeline Entries Yet</h3>
-            <p className="text-xs text-zinc-400">
-              Generate your first recommendation on the Home page to populate your timeline!
+          <div className="relative glass-panel p-12 text-center space-y-3 max-w-md mx-auto">
+            <CrosshairReticles />
+            <History className="w-10 h-10 text-[#86bece]/60 mx-auto" />
+            <h3 className="font-display text-lg font-bold text-[#eceff3]">
+              No Timeline Entries Yet
+            </h3>
+            <p className="text-xs text-[#eceff3]/55">
+              Generate your first recommendation on Discover to populate your emotional timeline.
             </p>
           </div>
         )}
 
         {!loading && history.length > 0 && (
-          <div className="relative border-l-2 border-zinc-800/80 ml-4 pl-6 space-y-8">
-            {history.map((entry, idx) => {
-              const formattedDate = new Date(entry.created_at).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-              });
+          <div className="relative pl-7 sm:pl-10">
+            {/* Vertical Ice-Cyan Rail */}
+            <div className="absolute left-[7px] top-2 bottom-2 w-px bg-gradient-to-b from-[#86bece] via-[#86bece]/45 to-[#eceff3]/10" />
 
-              return (
-                <motion.div
-                  key={entry.id}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.05 }}
-                  className="relative group"
-                >
-                  {/* Dot */}
-                  <div className="absolute -left-[31px] top-1.5 w-4 h-4 rounded-full bg-red-600 border-4 border-zinc-950 shadow-md shadow-red-600/50 group-hover:scale-125 transition-transform" />
+            <div className="space-y-4">
+              {history.map((entry, idx) => {
+                const isExpanded = expandedId === entry.id;
+                const isLatest = idx === 0;
+                const formattedDate = new Date(entry.created_at).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                });
+                // Progressive opacity falloff further down the timeline
+                const falloffOpacity = isExpanded
+                  ? 1
+                  : Math.max(0.54, 1 - idx * 0.065);
 
-                  {/* Card Content */}
-                  <div className="glass-panel p-6 rounded-2xl border border-zinc-800 hover:border-zinc-700 transition-all space-y-4 shadow-xl">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800/60 pb-3">
-                      <span className="text-xs text-zinc-500 font-semibold flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-                        {formattedDate}
-                      </span>
+                return (
+                  <motion.div
+                    key={entry.id}
+                    initial={{ opacity: 0, x: -16 }}
+                    whileInView={{ opacity: falloffOpacity, x: 0 }}
+                    viewport={{ once: true, amount: 0.15 }}
+                    transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.25), ease: CYBER_EASE }}
+                    whileHover={{ opacity: 1 }}
+                    className="relative group"
+                  >
+                    {/* Active / Timeline Node Dot */}
+                    <span
+                      className={`absolute -left-[25px] sm:-left-[37px] top-6 w-3 h-3 rounded-full border transition-all duration-300 ${
+                        isLatest || isExpanded
+                          ? 'bg-[#86bece] border-[#86bece] shadow-glow-cyan-sm scale-110'
+                          : 'bg-[#060709] border-[#eceff3]/35 group-hover:border-[#86bece]'
+                      }`}
+                    />
 
-                      <div className="flex items-center gap-2">
-                        <span className="px-3 py-0.5 rounded-full bg-red-950/80 border border-red-500/40 text-red-300 text-xs font-bold uppercase">
-                          {entry.detected_emotion} ({Math.round((entry.confidence || 0.88) * 100)}%)
-                        </span>
-                        <span className="px-3 py-0.5 rounded-full bg-zinc-800 text-zinc-300 text-xs font-semibold">
-                          Mode: {entry.recommendation_mode}
-                        </span>
-                      </div>
-                    </div>
-
-                    <p className="text-base font-bold text-white italic">
-                      "{entry.text_input}"
-                    </p>
-
-                    {/* Movie chips */}
-                    {entry.recommended_movies && entry.recommended_movies.length > 0 && (
-                      <div className="space-y-2">
-                        <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">
-                          Recommended Movies Generated:
-                        </span>
-                        <div className="flex flex-wrap gap-2">
-                          {entry.recommended_movies.map((m) => (
-                            <span
-                              key={m.id}
-                              className="px-3 py-1 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-300 font-medium"
-                            >
-                              🎬 {m.title} ({m.language_name || 'English'})
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="pt-2">
+                    {/* Expandable Hairline Accordion Card */}
+                    <div
+                      className={`relative border bg-[#0b0d12]/80 transition-colors duration-300 ${
+                        isExpanded
+                          ? 'border-[#86bece]/45'
+                          : 'border-[#eceff3]/12 hover:border-[#eceff3]/28'
+                      }`}
+                    >
                       <button
-                        onClick={() => navigate('/recommendations', {
-                          state: { text: entry.text_input, mode: entry.recommendation_mode }
-                        })}
-                        className="text-xs font-bold text-red-400 hover:text-red-300 flex items-center gap-1 transition-colors"
+                        type="button"
+                        onClick={() => setExpandedId(isExpanded ? null : entry.id)}
+                        aria-expanded={isExpanded}
+                        className="w-full p-5 sm:p-6 flex items-start sm:items-center justify-between gap-4 text-left"
                       >
-                        <span>Re-run recommendations for this log entry</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
+                        <div className="space-y-2 min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-3 font-mono text-[10px] uppercase tracking-[0.16em]">
+                            <span className="text-[#86bece]">
+                              {String(history.length - idx).padStart(2, '0')}
+                            </span>
+                            <span className="text-[#eceff3]/45 flex items-center gap-1.5">
+                              <Calendar className="w-3 h-3" />
+                              {formattedDate}
+                            </span>
+                            <span className="px-2 py-0.5 border border-[#86bece]/40 text-[#86bece]">
+                              {entry.detected_emotion} · {Math.round((entry.confidence || 0.88) * 100)}%
+                            </span>
+                            <span className="text-[#eceff3]/55">
+                              {entry.recommendation_mode}
+                            </span>
+                          </div>
+                          <p className="font-display text-base sm:text-lg font-bold text-[#eceff3] leading-snug">
+                            &ldquo;{entry.text_input}&rdquo;
+                          </p>
+                        </div>
+
+                        {/* Circular '+' Toggle */}
+                        <motion.span
+                          animate={{ rotate: isExpanded ? 45 : 0 }}
+                          transition={{ duration: 0.28, ease: CYBER_EASE }}
+                          className={`w-9 h-9 rounded-full border shrink-0 flex items-center justify-center transition-colors duration-300 ${
+                            isExpanded
+                              ? 'border-[#86bece] bg-[#86bece] text-[#060709]'
+                              : 'border-[#eceff3]/20 text-[#eceff3]/70 group-hover:border-[#86bece] group-hover:text-[#86bece]'
+                          }`}
+                        >
+                          <Plus className="w-4 h-4" />
+                        </motion.span>
                       </button>
+
+                      <AnimatePresence initial={false}>
+                        {isExpanded && (
+                          <motion.div
+                            key="accordion-body"
+                            initial={{ opacity: 0, y: -6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.25, ease: CYBER_EASE }}
+                            className="border-t border-[#eceff3]/10 px-5 sm:px-6 pb-6 pt-4 space-y-4"
+                          >
+                            {entry.recommended_movies && entry.recommended_movies.length > 0 && (
+                              <div className="space-y-2.5">
+                                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#eceff3]/45 block">
+                                  Generated Titles
+                                </span>
+                                <div className="flex flex-wrap gap-2">
+                                  {entry.recommended_movies.map((m) => (
+                                    <span
+                                      key={m.id}
+                                      className="px-3 py-1.5 bg-[#060709] border border-[#eceff3]/12 font-mono text-[11px] text-[#eceff3]/80"
+                                    >
+                                      {m.title} ({m.language_name || 'English'})
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            <button
+                              type="button"
+                              onClick={() =>
+                                navigate('/recommendations', {
+                                  state: {
+                                    text: entry.text_input,
+                                    mode: entry.recommendation_mode,
+                                  },
+                                })
+                              }
+                              className="cyber-pill-cta inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs font-medium"
+                            >
+                              <span>Re-run recommendations</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+                  </motion.div>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

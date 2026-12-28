@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Star, Play, Heart, Sparkles, Clock, Calendar, Info, Eye, EyeOff, Globe, Tv } from 'lucide-react';
 import TrailerModal from './TrailerModal';
+import CrosshairReticles from './motion/CrosshairReticles';
+import { CYBER_EASE } from './motion/constants';
 
 const MovieCard = ({
   movie,
@@ -15,7 +17,8 @@ const MovieCard = ({
 }) => {
   const [showTrailer, setShowTrailer] = useState(false);
 
-  const fallbackPoster = 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80';
+  const fallbackPoster =
+    'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=800&q=80';
 
   const genres = Array.isArray(movie.genres) ? movie.genres : [];
   const platforms = Array.isArray(movie.streaming_platforms) ? movie.streaming_platforms : [];
@@ -23,10 +26,9 @@ const MovieCard = ({
 
   const ottScore = movie.ott_score
     ? Math.round(movie.ott_score)
-    : Math.round(((movie.imdb_rating || 7.5) * 10) + Math.min(10, (movie.popularity || 10) / 10));
+    : Math.round((movie.imdb_rating || 7.5) * 10 + Math.min(10, (movie.popularity || 10) / 10));
 
   const handleCardClick = (e) => {
-    // If click originated from action button or trailer, do not open details modal
     if (e.target.closest('button')) return;
     if (onSelectMovie) {
       onSelectMovie(movie);
@@ -45,8 +47,8 @@ const MovieCard = ({
   return (
     <>
       <motion.div
-        whileHover={{ y: -6, scale: 1.015 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+        whileHover={{ y: -5 }}
+        transition={{ duration: 0.35, ease: CYBER_EASE }}
         onClick={handleCardClick}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -57,152 +59,151 @@ const MovieCard = ({
         tabIndex={0}
         role="button"
         aria-label={`View details for ${movie.title}`}
-        className="group relative bg-zinc-900/90 border border-zinc-800 rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-red-950/40 hover:border-red-500/40 transition-all duration-300 flex flex-col h-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+        className="group relative bg-[#0b0d12]/90 border border-[#eceff3]/12 hover:border-[#86bece]/55 hover:shadow-glow-cyan transition-colors duration-300 flex flex-col h-full cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#86bece]"
       >
+        {/* Corner Reticles visible on hover */}
+        <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
+          <CrosshairReticles size="xs" active />
+        </div>
+
         {/* Poster Image Container */}
-        <div className="relative aspect-[2/3] w-full overflow-hidden bg-zinc-950">
+        <div className="relative aspect-[2/3] w-full overflow-hidden bg-[#060709]">
           <img
             src={movie.poster_url || fallbackPoster}
             alt={movie.title}
             loading="lazy"
-            onError={(e) => { e.target.src = fallbackPoster; }}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            onError={(e) => {
+              e.target.src = fallbackPoster;
+            }}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
           />
 
           {/* Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent opacity-85 group-hover:opacity-90 transition-opacity" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12] via-[#060709]/25 to-transparent opacity-90" />
 
           {/* Top Floating Actions & Badges */}
           <div className="absolute top-3 left-3 right-3 flex items-center justify-between z-10">
-            {/* IMDb & OTT Rating Badges */}
             <div className="flex items-center gap-1.5">
-              <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-black/80 backdrop-blur-md border border-yellow-500/40 text-yellow-400 text-xs font-black shadow-lg">
-                <Star className="w-3.5 h-3.5 fill-yellow-400 text-yellow-400" />
+              <div className="flex items-center gap-1 px-2 py-1 bg-[#060709]/85 backdrop-blur-md border border-amber-400/35 text-amber-300 font-mono text-[11px] font-medium">
+                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
                 <span>{movie.imdb_rating ? movie.imdb_rating.toFixed(1) : '7.5'}</span>
               </div>
-              <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-950/80 backdrop-blur-md border border-red-500/40 text-red-300 text-[10px] font-extrabold shadow-lg">
-                <span>{ottScore} OTT</span>
+              <div className="hidden sm:flex items-center px-2 py-1 bg-[#060709]/85 backdrop-blur-md border border-[#86bece]/35 text-[#86bece] font-mono text-[10px]">
+                {ottScore} OTT
               </div>
             </div>
 
-            {/* Quick Actions (Favorite, Watched, Hide) */}
+            {/* Quick Actions */}
             <div className="flex items-center gap-1.5">
-              {/* Favorite Button */}
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onToggleFavorite && onToggleFavorite(movie.id);
                 }}
-                className={`p-2 rounded-full backdrop-blur-md border transition-all duration-200 shadow-lg ${
+                className={`p-2 rounded-full backdrop-blur-md border transition-colors duration-200 ${
                   isFavorite
-                    ? 'bg-red-600 border-red-500 text-white shadow-red-600/50 scale-110'
-                    : 'bg-black/60 border-white/20 text-white/80 hover:text-white hover:bg-red-600/80 hover:border-red-500'
+                    ? 'bg-[#E50914] border-[#E50914] text-white'
+                    : 'bg-[#060709]/70 border-[#eceff3]/20 text-[#eceff3]/80 hover:text-white hover:border-[#E50914]'
                 }`}
                 title={isFavorite ? 'Remove Favorite' : 'Save Favorite'}
                 aria-label={isFavorite ? 'Remove Favorite' : 'Save Favorite'}
               >
-                <Heart className={`w-4 h-4 ${isFavorite ? 'fill-white' : ''}`} />
+                <Heart className={`w-3.5 h-3.5 ${isFavorite ? 'fill-white' : ''}`} />
               </button>
 
-              {/* Watched Button */}
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onToggleWatched && onToggleWatched(movie.id);
                 }}
-                className={`p-2 rounded-full backdrop-blur-md border transition-all duration-200 shadow-lg ${
+                className={`p-2 rounded-full backdrop-blur-md border transition-colors duration-200 ${
                   isWatched
-                    ? 'bg-emerald-600 border-emerald-500 text-white shadow-emerald-600/50'
-                    : 'bg-black/60 border-white/20 text-white/80 hover:text-white hover:bg-emerald-600/80'
+                    ? 'bg-[#86bece] border-[#86bece] text-[#060709]'
+                    : 'bg-[#060709]/70 border-[#eceff3]/20 text-[#eceff3]/80 hover:border-[#86bece] hover:text-[#86bece]'
                 }`}
                 title={isWatched ? 'Mark Unwatched' : 'Mark Already Watched'}
                 aria-label={isWatched ? 'Mark Unwatched' : 'Mark Already Watched'}
               >
-                <Eye className={`w-4 h-4 ${isWatched ? 'stroke-[2.5]' : ''}`} />
+                <Eye className="w-3.5 h-3.5" />
               </button>
 
-              {/* Hide Button */}
               {onHideMovie && (
                 <button
+                  type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onHideMovie(movie.id);
                   }}
-                  className="p-2 rounded-full bg-black/60 border border-white/20 text-zinc-400 hover:text-rose-400 hover:bg-rose-950/80 hover:border-rose-500 backdrop-blur-md transition-all shadow-lg"
+                  className="p-2 rounded-full bg-[#060709]/70 border border-[#eceff3]/20 text-[#eceff3]/60 hover:text-rose-400 hover:border-rose-400/60 backdrop-blur-md transition-colors duration-200"
                   title="Hide Recommendation"
                   aria-label="Hide Recommendation"
                 >
-                  <EyeOff className="w-4 h-4" />
+                  <EyeOff className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
           </div>
 
-          {/* Similarity & Language Badges */}
-          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between z-10">
+          {/* Match % & Language Telemetry */}
+          <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between z-10 font-mono text-[10px] uppercase tracking-[0.12em]">
             {movie.similarity_score ? (
-              <div className="px-3 py-1 rounded-xl bg-red-600/90 text-white text-xs font-black tracking-wider uppercase backdrop-blur-md shadow-md flex items-center gap-1">
-                <Sparkles className="w-3.5 h-3.5 text-yellow-300" />
+              <div className="px-2.5 py-1 bg-[#f0f0eb] text-[#060709] font-medium flex items-center gap-1">
+                <Sparkles className="w-3 h-3" />
                 <span>{Math.round(movie.similarity_score * 100)}% Match</span>
               </div>
             ) : (
-              <div className="px-2.5 py-0.5 rounded-xl bg-zinc-950/80 border border-white/10 text-zinc-300 text-[10px] font-bold uppercase backdrop-blur-md flex items-center gap-1">
-                <Info className="w-3 h-3 text-red-400" />
-                <span>Click for Details</span>
+              <div className="px-2 py-1 bg-[#060709]/85 border border-[#eceff3]/15 text-[#eceff3]/75 flex items-center gap-1">
+                <Info className="w-3 h-3 text-[#86bece]" />
+                <span>Details</span>
               </div>
             )}
 
-            <div className="px-2.5 py-1 rounded-xl bg-zinc-900/90 border border-white/10 text-zinc-200 text-[11px] font-bold uppercase backdrop-blur-md flex items-center gap-1">
-              <Globe className="w-3 h-3 text-red-400" />
+            <div className="px-2 py-1 bg-[#060709]/85 border border-[#eceff3]/15 text-[#eceff3]/85 flex items-center gap-1">
+              <Globe className="w-3 h-3 text-[#86bece]" />
               <span>{langName}</span>
             </div>
           </div>
         </div>
 
         {/* Card Body */}
-        <div className="p-5 flex flex-col flex-1 gap-4">
-          {/* Title & Metadata */}
+        <div className="p-5 flex flex-col flex-1 gap-3.5">
           <div>
-            <h3 className="text-xl font-black text-white group-hover:text-red-500 transition-colors line-clamp-1">
+            <h3 className="font-display text-lg font-bold text-[#eceff3] group-hover:text-[#86bece] transition-colors line-clamp-1">
               {movie.title}
             </h3>
-            <div className="flex items-center gap-3 text-xs text-zinc-400 mt-1">
-              <span className="flex items-center gap-1 font-medium">
-                <Calendar className="w-3.5 h-3.5 text-zinc-500" />
+            <div className="flex items-center gap-2.5 font-mono text-[10px] text-[#eceff3]/50 mt-1">
+              <span className="flex items-center gap-1">
+                <Calendar className="w-3 h-3" />
                 {movie.release_year}
               </span>
-              <span>•</span>
-              <span className="flex items-center gap-1 font-medium">
-                <Clock className="w-3.5 h-3.5 text-zinc-500" />
-                {movie.runtime} min
+              <span>/</span>
+              <span className="flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                {movie.runtime}m
               </span>
             </div>
           </div>
 
-          {/* AI EXPLANATION BOX */}
           {movie.recommendation_reason && (
-            <div className="p-3.5 rounded-2xl bg-amber-950/35 border border-amber-500/40 text-amber-100 shadow-inner flex gap-3 items-start relative overflow-hidden">
-              <div className="p-1.5 rounded-xl bg-amber-500/20 text-amber-400 shrink-0 mt-0.5 border border-amber-500/30">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <div className="space-y-0.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-amber-400 block">
-                  AI Personalization Rationale
-                </span>
-                <p className="text-xs font-semibold leading-snug text-amber-100/95 italic line-clamp-2">
-                  "{movie.recommendation_reason}"
-                </p>
-              </div>
+            <div className="p-3 border border-[#86bece]/25 bg-[#86bece]/[0.05] space-y-1">
+              <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#86bece] flex items-center gap-1">
+                <Sparkles className="w-2.5 h-2.5" />
+                AI Rationale
+              </span>
+              <p className="text-[11px] leading-snug text-[#eceff3]/80 line-clamp-2">
+                {movie.recommendation_reason}
+              </p>
             </div>
           )}
 
-          {/* Genres & Streaming Badges */}
           <div className="space-y-2">
             <div className="flex flex-wrap gap-1.5">
               {genres.slice(0, 3).map((genre, idx) => (
                 <span
                   key={idx}
-                  className="px-2.5 py-0.5 rounded-full bg-zinc-800 text-zinc-300 text-[11px] font-semibold border border-zinc-700/60"
+                  className="px-2 py-0.5 bg-[#060709] text-[#eceff3]/65 font-mono text-[10px] border border-[#eceff3]/12"
                 >
                   {genre}
                 </span>
@@ -210,32 +211,30 @@ const MovieCard = ({
             </div>
 
             {platforms.length > 0 && (
-              <div className="flex items-center gap-1 text-[11px] text-zinc-400 font-medium">
-                <Tv className="w-3 h-3 text-purple-400" />
-                <span>On: {platforms.slice(0, 2).join(', ')}</span>
+              <div className="flex items-center gap-1.5 text-[11px] text-[#eceff3]/50">
+                <Tv className="w-3 h-3 text-[#86bece]" />
+                <span className="truncate">{platforms.slice(0, 2).join(', ')}</span>
               </div>
             )}
           </div>
 
-          {/* Overview */}
-          <p className="text-xs text-zinc-400 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-[#eceff3]/52 line-clamp-2 leading-relaxed">
             {movie.overview}
           </p>
 
-          {/* Bottom Action Button */}
-          <div className="mt-auto pt-3 border-t border-zinc-800/80">
+          <div className="mt-auto pt-3 border-t border-[#eceff3]/10">
             <button
+              type="button"
               onClick={handleTrailerClick}
-              className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-red-600/30 transition-all"
+              className="cyber-pill-cta w-full py-2.5 px-4 rounded-full text-xs font-medium flex items-center justify-center gap-2"
             >
-              <Play className="w-4 h-4 fill-white" />
+              <Play className="w-3.5 h-3.5 fill-current" />
               <span>Watch Trailer</span>
             </button>
           </div>
         </div>
       </motion.div>
 
-      {/* Trailer Video Modal */}
       <TrailerModal
         isOpen={showTrailer}
         onClose={() => setShowTrailer(false)}

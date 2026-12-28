@@ -1,68 +1,133 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+  --cyber-bg: #060709;
+  --cyber-surface: #0b0d12;
+  --cyber-ink: #eceff3;
+  --cyber-muted: rgba(236, 239, 243, 0.56);
+  --cyber-pill: #f0f0eb;
+  --cyber-accent: #86bece;
+  --cyber-hairline: rgba(236, 239, 243, 0.12);
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   color-scheme: dark;
-  background-color: #0d0d0e;
-  color: #f3f4f6;
+  background-color: var(--cyber-bg);
+  color: var(--cyber-ink);
 }
 
-/* Custom Scrollbar */
+html,
+body {
+  background-color: #060709;
+  color: #eceff3;
+  overflow-x: clip;
+}
+
+/* Custom Editorial Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #141414;
+  background: #060709;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #333333;
-  border-radius: 4px;
+  background: rgba(236, 239, 243, 0.18);
+  border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #E50914;
+  background: #86bece;
 }
 
-/* Glassmorphism helpers */
+/* Editorial Glass & Hairline Surfaces */
 .glass-panel {
-  background: rgba(24, 24, 27, 0.7);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(11, 13, 18, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(236, 239, 243, 0.12);
 }
 
 .glass-card {
-  background: rgba(30, 30, 35, 0.6);
+  background: rgba(12, 15, 21, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(236, 239, 243, 0.1);
 }
 
 .glass-nav {
-  background: rgba(13, 13, 14, 0.85);
+  background: rgba(6, 7, 9, 0.84);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(236, 239, 243, 0.12);
 }
 
-/* Gradient Text */
+.hairline-border {
+  border: 1px solid rgba(236, 239, 243, 0.12);
+}
+
+.hairline-b {
+  border-bottom: 1px solid rgba(236, 239, 243, 0.12);
+}
+
+.hairline-t {
+  border-top: 1px solid rgba(236, 239, 243, 0.12);
+}
+
+/* Subtle film grain / scanline texture overlay */
+.editorial-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(236, 239, 243, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 239, 243, 0.03) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* Outlined display text for CurtainTransition & decorative numerals */
+.text-stroke-ink {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(236, 239, 243, 0.55);
+}
+
+.text-stroke-cyan {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(134, 190, 206, 0.65);
+}
+
+/* Signature Typography Gradients */
 .text-gradient {
-  background: linear-gradient(135deg, #FF4B2B 0%, #FF416C 50%, #E50914 100%);
+  background: linear-gradient(120deg, #eceff3 0%, #86bece 60%, #b7dbe5 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
 .text-gradient-purple {
-  background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+  background: linear-gradient(120deg, #86bece 0%, #eceff3 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+/* Inverted Pill CTA Button (CyberFest editorial hover) */
+.cyber-pill-cta {
+  background-color: transparent;
+  color: #eceff3;
+  border: 1px solid rgba(236, 239, 243, 0.24);
+  transition: background-color 0.35s cubic-bezier(0.33, 1, 0.68, 1),
+    color 0.35s cubic-bezier(0.33, 1, 0.68, 1),
+    border-color 0.35s cubic-bezier(0.33, 1, 0.68, 1),
+    transform 0.35s cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.cyber-pill-cta:hover,
+.cyber-pill-cta:focus-visible {
+  background-color: #f0f0eb;
+  color: #060709;
+  border-color: #f0f0eb;
 }
 
 /* Shimmer / Skeleton Animation */
@@ -76,9 +141,9 @@
 }
 
 .skeleton-pulse {
-  background: linear-gradient(90deg, #1f1f23 25%, #2a2a30 50%, #1f1f23 75%);
+  background: linear-gradient(90deg, #0c0f15 25%, #161b25 50%, #0c0f15 75%);
   background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+  animation: shimmer 1.6s infinite;
 }
 
 /* Hide scrollbar utility for OTT horizontal rows */
@@ -89,4 +154,19 @@
 .scrollbar-none {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .skeleton-pulse {
+    animation: none;
+  }
+
+  .cyber-pill-cta {
+    transition-duration: 0.01ms;
+  }
 }

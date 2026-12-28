@@ -1,22 +1,10 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import MovieCard from './MovieCard';
-
-const SECTION_ICONS = {
-  'Perfect Matches': '🎯',
-  'Editor\'s Picks': '⭐',
-  'Top Rated': '🏆',
-  'Trending Now': '🔥',
-  'Hidden Gems': '💎',
-  'New Releases': '🆕',
-  'Original Language': '🌍',
-  'Dubbed Recommendations': '🎥',
-  'Based On Your Favorites': '❤️',
-  'Similar Movies': '🎬',
-  'Top Recommendations': '🍿',
-};
+import ScrambleText from './motion/ScrambleText';
 
 const OttSectionRow = ({
+  indexLabel,
   title,
   subtitle,
   movies = [],
@@ -34,7 +22,6 @@ const OttSectionRow = ({
   const [startX, setStartX] = useState(0);
   const [scrollLeft, setScrollLeft] = useState(0);
 
-  // Check scroll positions
   const checkScroll = () => {
     if (!rowRef.current) return;
     const { scrollLeft, scrollWidth, clientWidth } = rowRef.current;
@@ -55,22 +42,20 @@ const OttSectionRow = ({
     };
   }, [movies]);
 
-  // Smooth button scroll
   const handleScroll = (direction) => {
     if (!rowRef.current) return;
     const scrollAmount = direction === 'left' ? -420 : 420;
     rowRef.current.scrollBy({ left: scrollAmount, behavior: 'smooth' });
   };
 
-  // Mouse wheel horizontal scroll listener
   const handleWheel = (e) => {
     if (!rowRef.current) return;
-    if (e.deltaY !== 0) {
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    if (e.shiftKey && e.deltaY !== 0) {
       rowRef.current.scrollLeft += e.deltaY;
     }
   };
 
-  // Mouse drag scrolling
   const handleMouseDown = (e) => {
     if (!rowRef.current) return;
     setIsMouseDown(true);
@@ -90,7 +75,6 @@ const OttSectionRow = ({
     rowRef.current.scrollLeft = scrollLeft - walk;
   };
 
-  // Deduplicate movies inside row
   const deduplicatedMovies = React.useMemo(() => {
     const seen = new Set();
     const unique = [];
@@ -106,50 +90,54 @@ const OttSectionRow = ({
 
   if (!deduplicatedMovies.length) return null;
 
-  const icon = SECTION_ICONS[title] || '🍿';
-
   return (
-    <div className="relative space-y-4 my-8 group/row">
+    <section className="relative space-y-5 my-12 group/row">
       {/* Row Header */}
-      <div className="flex items-end justify-between px-1">
+      <div className="flex items-end justify-between gap-4 border-b border-[#eceff3]/10 pb-3 px-1">
         <div className="space-y-1">
-          <div className="flex items-center gap-2.5">
-            <span className="text-xl sm:text-2xl" role="img" aria-label={title}>
-              {icon}
-            </span>
-            <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-              {title}
-            </h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-zinc-800/90 border border-zinc-700/60 text-zinc-300 text-xs font-bold shadow-sm">
-              {deduplicatedMovies.length}
+          <div className="flex items-baseline gap-3">
+            {indexLabel && (
+              <span className="font-mono text-xs text-[#86bece] tracking-[0.2em]">
+                {indexLabel}
+              </span>
+            )}
+            <ScrambleText
+              as="h2"
+              text={title}
+              className="font-display text-xl sm:text-2xl font-bold text-[#eceff3] tracking-[-0.02em]"
+            />
+            <span className="font-mono text-[10px] text-[#eceff3]/45 tracking-[0.14em]">
+              [{String(deduplicatedMovies.length).padStart(2, '0')}]
             </span>
           </div>
           {subtitle && (
-            <p className="text-xs text-zinc-400 font-medium pl-9">{subtitle}</p>
+            <p className="text-xs text-[#eceff3]/50">{subtitle}</p>
           )}
         </div>
 
         {/* Scroll Controls */}
-        <div className="hidden sm:flex items-center gap-2 opacity-80 group-hover/row:opacity-100 transition-opacity">
+        <div className="hidden sm:flex items-center gap-2">
           <button
+            type="button"
             onClick={() => handleScroll('left')}
             disabled={!canScrollLeft}
-            className={`p-2 rounded-full border transition-all shadow-md ${
+            className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors duration-200 ${
               canScrollLeft
-                ? 'bg-zinc-900 border-zinc-700 text-white hover:bg-red-600 hover:border-red-500'
-                : 'bg-zinc-950/50 border-zinc-800 text-zinc-600 cursor-not-allowed'
+                ? 'border-[#eceff3]/20 text-[#eceff3] hover:border-[#86bece] hover:text-[#86bece]'
+                : 'border-[#eceff3]/[0.08] text-[#eceff3]/25 cursor-not-allowed'
             }`}
             aria-label="Scroll left"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
           <button
+            type="button"
             onClick={() => handleScroll('right')}
             disabled={!canScrollRight}
-            className={`p-2 rounded-full border transition-all shadow-md ${
+            className={`w-8 h-8 rounded-full border flex items-center justify-center transition-colors duration-200 ${
               canScrollRight
-                ? 'bg-zinc-900 border-zinc-700 text-white hover:bg-red-600 hover:border-red-500'
-                : 'bg-zinc-950/50 border-zinc-800 text-zinc-600 cursor-not-allowed'
+                ? 'border-[#eceff3]/20 text-[#eceff3] hover:border-[#86bece] hover:text-[#86bece]'
+                : 'border-[#eceff3]/[0.08] text-[#eceff3]/25 cursor-not-allowed'
             }`}
             aria-label="Scroll right"
           >
@@ -160,12 +148,10 @@ const OttSectionRow = ({
 
       {/* Row Container */}
       <div className="relative">
-        {/* Left Shadow Gradient Indicator */}
         {canScrollLeft && (
-          <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-zinc-950 via-zinc-950/70 to-transparent z-10 pointer-events-none transition-opacity" />
+          <div className="absolute left-0 top-0 bottom-0 w-12 bg-gradient-to-r from-[#060709] via-[#060709]/70 to-transparent z-10 pointer-events-none" />
         )}
 
-        {/* Scrollable Track */}
         <div
           ref={rowRef}
           onWheel={handleWheel}
@@ -195,12 +181,11 @@ const OttSectionRow = ({
           ))}
         </div>
 
-        {/* Right Shadow Gradient Indicator */}
         {canScrollRight && (
-          <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-zinc-950 via-zinc-950/70 to-transparent z-10 pointer-events-none transition-opacity" />
+          <div className="absolute right-0 top-0 bottom-0 w-12 bg-gradient-to-l from-[#060709] via-[#060709]/70 to-transparent z-10 pointer-events-none" />
         )}
       </div>
-    </div>
+    </section>
   );
 };
 

@@ -30,19 +30,19 @@ export const ToastProvider = ({ children }) => {
               initial={{ opacity: 0, y: 30, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, x: 50, scale: 0.95 }}
-              className={`pointer-events-auto flex items-center justify-between p-4 rounded-xl shadow-2xl backdrop-blur-lg border ${
+              className={`pointer-events-auto flex items-center justify-between p-4 shadow-2xl backdrop-blur-lg border bg-[#0b0d12]/92 ${
                 toast.type === 'success'
-                  ? 'bg-emerald-950/80 border-emerald-500/40 text-emerald-100'
+                  ? 'border-[#86bece]/50 text-[#eceff3]'
                   : toast.type === 'error'
-                  ? 'bg-rose-950/80 border-rose-500/40 text-rose-100'
-                  : 'bg-indigo-950/80 border-indigo-500/40 text-indigo-100'
+                  ? 'border-rose-500/50 text-rose-100'
+                  : 'border-[#eceff3]/20 text-[#eceff3]/90'
               }`}
             >
               <div className="flex items-center gap-3">
-                {toast.type === 'success' && <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />}
-                {toast.type === 'error' && <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />}
-                {toast.type === 'info' && <Info className="w-5 h-5 text-indigo-400 shrink-0" />}
-                <p className="text-sm font-medium">{toast.message}</p>
+                {toast.type === 'success' && <CheckCircle2 className="w-4 h-4 text-[#86bece] shrink-0" />}
+                {toast.type === 'error' && <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />}
+                {toast.type === 'info' && <Info className="w-4 h-4 text-[#86bece]/80 shrink-0" />}
+                <p className="text-xs font-medium leading-snug">{toast.message}</p>
               </div>
               <button
                 onClick={() => removeToast(toast.id)}
